@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>테라·루나는 사기가 없었어도 무너졌을까?</title>
+<style>
+:root{
+  --bg:#e9e9ec; --surface:#ffffff; --text:#191919; --text2:#5f5f66; --line:#e3e3e8;
+  --series:#257de0; --accent:#dc3c3d; --shade:#efefef; --box:#f5f7fb; --boxline:#d7e3f5;
+  --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f0f10; --surface:#191919; --text:#efefef; --text2:#a3a3a8; --line:#333336;
+    --series:#338ced; --accent:#eb6263; --shade:#2a2a2c; --box:#20242c; --boxline:#33445e; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
+.deck{display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 12px 80px}
+.slide{width:min(1100px,100%);aspect-ratio:16/9;background:var(--surface);border-radius:14px;
+  box-shadow:0 2px 14px rgba(0,0,0,.08);padding:44px 56px 36px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column}
+.slide .no{position:absolute;right:22px;bottom:14px;font-size:13px;color:var(--text2)}
+.slide .time{position:absolute;left:56px;bottom:14px;font-size:13px;color:var(--text2)}
+.kicker{font-size:15px;color:var(--series);font-weight:700;letter-spacing:.02em;margin:0 0 6px}
+h1{font-size:40px;line-height:1.25;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:30px;line-height:1.3;margin:0 0 18px;letter-spacing:-.01em}
+p,li{font-size:19px;line-height:1.55}
+ul{margin:0;padding-left:1.2em}
+li{margin:4px 0}
+.muted{color:var(--text2)}
+.small{font-size:14px;line-height:1.5;color:var(--text2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;flex:1;min-height:0}
+.grid2.wide{grid-template-columns:1.45fr 1fr}
+.box{background:var(--box);border:1px solid var(--boxline);border-radius:10px;padding:14px 18px}
+.box .lab{font-size:13px;font-weight:700;color:var(--series);margin-bottom:4px}
+.box p{margin:0;font-size:17px}
+.stack{display:flex;flex-direction:column;gap:12px}
+/* title slide */
+.cover{justify-content:center}
+.cover h1{font-size:48px;margin-bottom:28px}
+/* structure diagram */
+.diagram{display:flex;align-items:center;gap:14px;margin:6px 0 16px}
+.coin{flex:1;border:2px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.coin b{display:block;font-size:24px}
+.coin span{font-size:15px;color:var(--text2)}
+.swap{font-size:15px;text-align:center;color:var(--text2);min-width:120px}
+.swap .arr{font-size:28px;color:var(--text)}
+.events li{font-size:18px}
+/* answer slide */
+.qa{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.q{font-size:36px;font-weight:700;line-height:1.35}
+.a{font-size:30px;line-height:1.45;border-left:6px solid var(--series);padding-left:20px}
+.a b{color:var(--series)}
+.defs{display:flex;gap:16px}
+.defs .box{flex:1}
+/* stat tiles */
+.tiles{display:flex;gap:14px;margin-bottom:10px}
+.tile{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.tile .v{font-size:28px;font-weight:700}
+.tile .l{font-size:13px;color:var(--text2)}
+/* charts */
+.chartwrap{position:relative}
+.chart{width:100%;height:auto;display:block}
+.chart .line{fill:none;stroke:var(--series);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--text2);font-size:12px;font-family:var(--font)}
+.chart .ref{stroke:var(--text2);stroke-width:1.5;stroke-dasharray:5 4}
+.chart .reflab{fill:var(--text2);font-size:12px;font-family:var(--font)}
+.chart .shade{fill:var(--shade)}
+.chart .shlab{fill:var(--text2);font-size:12px;font-family:var(--font)}
+.chart .mk{fill:var(--series);stroke:var(--surface);stroke-width:2}
+.chart .mklab{fill:var(--text);font-size:13px;font-weight:700;font-family:var(--font)}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .cross{stroke:var(--text2);stroke-width:1;opacity:0}
+.chart .dot{fill:var(--series);stroke:var(--surface);stroke-width:2;opacity:0}
+.chartwrap.on .cross,.chartwrap.on .dot{opacity:1}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--surface);font-size:13px;
+  padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;transform:translate(-50%,-130%)}
+.chartwrap.on .tip{opacity:1}
+.cap{font-size:13px;color:var(--text2);margin-top:4px}
+/* table */
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;line-height:1.45}
+th{font-size:14px;color:var(--text2);font-weight:700}
+tr.terra td{font-weight:700}
+.yes{color:var(--accent);font-weight:700}
+/* compare */
+.compare{display:flex;gap:18px;align-items:stretch;margin-bottom:8px}
+.compare .box{flex:1;text-align:center}
+.compare .big{font-size:28px;font-weight:700;white-space:nowrap}
+/* conclusion */
+.concl{font-size:30px;line-height:1.5;font-weight:700}
+.concl em{font-style:normal;color:var(--series)}
+/* notes */
+.notes{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:15px;line-height:1.6;color:var(--text2)}
+body.shownotes .slide{aspect-ratio:auto;min-height:calc(min(1100px,100vw) * 9 / 16)}
+body.shownotes .notes{display:block}
+.notes b{color:var(--text)}
+.help{position:fixed;right:14px;bottom:12px;font-size:12px;color:var(--text2);background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.refs li{font-size:14px;line-height:1.5;word-break:break-all}
+/* present mode: one slide fills screen */
+body.present{overflow:hidden;background:#000}
+body.present .deck{padding:0;gap:0;height:100vh;justify-content:center}
+body.present .slide{display:none;width:min(100vw,177.78vh);border-radius:0;box-shadow:none}
+body.present .slide.cur{display:flex}
+body.present .help{display:none}
+@media (max-width:700px){
+  .slide{aspect-ratio:auto;padding:24px 18px 34px}
+  h1{font-size:28px} h2{font-size:22px} .cover h1{font-size:32px}
+  p,li{font-size:16px} .q{font-size:24px} .a{font-size:20px} .concl{font-size:21px}
+  .grid2,.grid2.wide{grid-template-columns:1fr;gap:16px}
+  .defs,.tiles,.compare{flex-direction:column}
+  .diagram{flex-direction:column} table{font-size:13px} th,td{padding:6px 5px}
+  .slide .time{left:18px}
+}
+@media print{
+  @page{size:landscape;margin:0}
+  html,body{background:#fff}
+  .deck{padding:0;gap:0}
+  .slide{width:100%;height:100vh;aspect-ratio:auto;border-radius:0;box-shadow:none;break-after:page}
+  .help,.notes{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 0 표지 -->
+<section class="slide cover">
+  <p class="kicker">경제학입문 기말 발표</p>
+  <h1>테라·루나는 사기가 없었어도 무너졌을까?</h1>
+  <div class="a">그렇다. 사기가 없어도 무너졌다.<br>사기는 붕괴를 만든 게 아니라 <b>미루고 키웠다.</b></div>
+  <div class="time">0:00~0:15</div><div class="no">0</div>
+  <aside class="notes"><b>말할 것</b> 제 질문은, 테라·루나는 사기가 없었어도 무너졌을까입니다. 제 답은 그렇다입니다. 사기는 붕괴를 만든 게 아니라, 미루고 키웠을 뿐입니다.</aside>
+</section>
+
+<!-- 1 배경 -->
+<section class="slide">
+  <p class="kicker">배경</p>
+  <h2>테라와 루나, 그리고 무슨 일이 있었나</h2>
+  <div class="grid2">
+    <div>
+      <div class="diagram">
+        <div class="coin"><b>테라 (UST)</b><span>1달러 고정이 목표인 코인</span></div>
+        <div class="swap"><div class="arr">⇄</div>테라 1개 =<br>1달러어치 루나</div>
+        <div class="coin"><b>루나 (LUNA)</b><span>가격이 오르내리는 코인</span></div>
+      </div>
+      <ul>
+        <li>은행에 달러를 맡겨 두지 않았다</li>
+        <li>테라 1개는 언제든 <b>1달러어치 루나</b>로 바꿔 준다</li>
+        <li>즉 테라의 1달러를 받친 건 <b>루나의 가치 하나</b></li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="box"><div class="lab">2022년 5월</div><p>테라 1달러 → 0.12달러, 루나 82.6달러 → 0.0004달러. 일주일 만의 일</p></div>
+      <div class="box"><div class="lab">창업자 권도형</div><p>미국에서 사기 혐의 인정, 징역 15년 (2025년 12월)</p></div>
+      <div class="box"><div class="lab">법원이 인정한 사기 두 가지</div><p>① 2021년 5월 테라가 흔들렸을 때 "알고리즘이 회복시켰다"고 했지만, 실제로는 한 트레이딩 회사가 몰래 테라를 사서 받쳤다<br>② 결제앱 차이(Chai)가 테라를 쓴다고 했지만 사실이 아니었다</p></div>
+    </div>
+  </div>
+  <div class="time">0:15~0:55</div><div class="no">1</div>
+  <aside class="notes"><b>말할 것</b> 테라는 1달러짜리 코인입니다. 은행에 달러를 맡기는 대신, 테라 1개를 언제든 1달러어치 루나로 바꿔 준다는 약속으로 1달러를 지켰습니다. 이 구조는 2022년 5월 일주일 만에 무너졌고, 권도형은 사기로 징역 15년을 받았습니다. 사기는 두 가지였습니다. 2021년 테라가 흔들렸을 때 몰래 받쳐 준 회사를 숨긴 것, 그리고 결제앱 차이가 테라를 쓴다고 속인 것입니다.</aside>
+</section>
+
+<!-- 2 판단 기준 -->
+<section class="slide">
+  <p class="kicker">판단 기준</p>
+  <div class="qa">
+    <div class="q">무엇을 사기로, 무엇을 무너짐으로 볼 것인가</div>
+    <div class="defs">
+      <div class="box"><div class="lab">사기</div><p>법원이 거짓이라고 판단한 두 진술 (2021년 구제 은폐, 차이 결제)</p></div>
+      <div class="box"><div class="lab">무너짐</div><p>0.9달러 아래로 떨어져 2주 넘게 돌아오지 못한 것</p></div>
+    </div>
+    <ul>
+      <li>근거 ① 구조: 루나를 찍어서 막는 설계</li>
+      <li>근거 ② 테라 자신의 기록: 2021년과 2022년</li>
+      <li>근거 ③ 비교 집단: 사기 판결 없는 비슷한 코인들</li>
+    </ul>
+  </div>
+  <div class="time">0:55~1:15</div><div class="no">2</div>
+  <aside class="notes"><b>말할 것</b> 판단 기준부터 정하겠습니다. 사기는 법원이 인정한 두 거짓말이고, 무너짐은 0.9달러 아래로 2주 넘게 떨어진 것입니다. 이 잣대로 근거 세 가지를 보겠습니다.</aside>
+</section>
+
+<!-- 3 근거 1 -->
+<section class="slide">
+  <p class="kicker">근거 ① 구조 · 수업 03b 수요와 공급</p>
+  <h2>루나를 찍어서 막으면, 루나가 무너진다</h2>
+  <div class="grid2 wide">
+    <div>
+      <div class="tiles">
+        <div class="tile"><div class="v">약 3.5억 개</div><div class="l">붕괴 전 루나 발행량</div></div>
+        <div class="tile"><div class="v">약 6.5조 개</div><div class="l">일주일 뒤 (약 1만 9천 배)</div></div>
+      </div>
+      <div class="chartwrap"><svg viewBox="0 0 760 300" class="chart" role="img" aria-label="루나 가격, 2022년 4월 25일~5월 14일, 로그 눈금">
+<line x1="64" x2="740" y1="266.0" y2="266.0" class="grid"/><text x="56" y="270.0" class="ax" text-anchor="end">$0.0001</text>
+<line x1="64" x2="740" y1="230.3" y2="230.3" class="grid"/><text x="56" y="234.3" class="ax" text-anchor="end">$0.001</text>
+<line x1="64" x2="740" y1="194.6" y2="194.6" class="grid"/><text x="56" y="198.6" class="ax" text-anchor="end">$0.01</text>
+<line x1="64" x2="740" y1="158.9" y2="158.9" class="grid"/><text x="56" y="162.9" class="ax" text-anchor="end">$0.10</text>
+<line x1="64" x2="740" y1="123.1" y2="123.1" class="grid"/><text x="56" y="127.1" class="ax" text-anchor="end">$1</text>
+<line x1="64" x2="740" y1="87.4" y2="87.4" class="grid"/><text x="56" y="91.4" class="ax" text-anchor="end">$10</text>
+<line x1="64" x2="740" y1="51.7" y2="51.7" class="grid"/><text x="56" y="55.7" class="ax" text-anchor="end">$100</text>
+<line x1="64" x2="740" y1="16.0" y2="16.0" class="grid"/><text x="56" y="20.0" class="ax" text-anchor="end">$1,000</text>
+<text x="64.0" y="290" class="ax" text-anchor="middle">04/25</text>
+<text x="384.2" y="290" class="ax" text-anchor="middle">05/04</text>
+<text x="740.0" y="290" class="ax" text-anchor="middle">05/14</text>
+<path d="M64.0,52.2 L99.6,53.6 L170.7,53.5 L206.3,54.2 L277.5,54.7 L313.1,54.3 L348.6,54.7 L384.2,54.0 L455.4,54.7 L490.9,55.7 L526.5,58.7 L562.1,68.8 L633.3,122.2 L704.4,227.3 L740.0,242.8" class="line"/>
+<circle cx="455.4" cy="54.7" r="5" class="mk"/><text x="465.4" y="44.7" class="mklab" text-anchor="start">$82.6</text>
+<circle cx="740.0" cy="242.8" r="5" class="mk"/><text x="730.0" y="232.8" class="mklab" text-anchor="end">$0.0004</text>
+<rect x="64.0" y="16" width="17.8" height="250" class="hit" data-x="64.0" data-y="52.2" data-tip="2022-04-25 · $97.04"/>
+<rect x="81.8" y="16" width="53.4" height="250" class="hit" data-x="99.6" data-y="53.6" data-tip="2022-04-26 · $88.61"/>
+<rect x="135.2" y="16" width="53.4" height="250" class="hit" data-x="170.7" data-y="53.5" data-tip="2022-04-28 · $89.10"/>
+<rect x="188.5" y="16" width="53.4" height="250" class="hit" data-x="206.3" data-y="54.2" data-tip="2022-04-29 · $85.06"/>
+<rect x="241.9" y="16" width="53.4" height="250" class="hit" data-x="277.5" data-y="54.7" data-tip="2022-05-01 · $82.32"/>
+<rect x="295.3" y="16" width="35.6" height="250" class="hit" data-x="313.1" data-y="54.3" data-tip="2022-05-02 · $84.45"/>
+<rect x="330.8" y="16" width="35.6" height="250" class="hit" data-x="348.6" data-y="54.7" data-tip="2022-05-03 · $82.67"/>
+<rect x="366.4" y="16" width="53.4" height="250" class="hit" data-x="384.2" data-y="54.0" data-tip="2022-05-04 · $86.14"/>
+<rect x="419.8" y="16" width="53.4" height="250" class="hit" data-x="455.4" data-y="54.7" data-tip="2022-05-06 · $82.61"/>
+<rect x="473.2" y="16" width="35.6" height="250" class="hit" data-x="490.9" data-y="55.7" data-tip="2022-05-07 · $77.49"/>
+<rect x="508.7" y="16" width="35.6" height="250" class="hit" data-x="526.5" data-y="58.7" data-tip="2022-05-08 · $63.86"/>
+<rect x="544.3" y="16" width="53.4" height="250" class="hit" data-x="562.1" data-y="68.8" data-tip="2022-05-09 · $33.14"/>
+<rect x="597.7" y="16" width="71.2" height="250" class="hit" data-x="633.3" data-y="122.2" data-tip="2022-05-11 · $1.06"/>
+<rect x="668.8" y="16" width="53.4" height="250" class="hit" data-x="704.4" data-y="227.3" data-tip="2022-05-13 · $0.001213"/>
+<rect x="722.2" y="16" width="17.8" height="250" class="hit" data-x="740.0" data-y="242.8" data-tip="2022-05-14 · $0.000447"/>
+<line class="cross" x1="0" x2="0" y1="16" y2="266"/><circle class="dot" r="5" cx="-10" cy="-10"/>
+</svg><div class="tip"></div></div>
+      <div class="cap">루나 가격, 2022.4.25~5.14, 일별, 로그 눈금 (칸마다 10배). 출처 DefiLlama 가격 API. 발행량은 The Block·Fortune 보도</div>
+    </div>
+    <div class="stack">
+      <div class="box"><div class="lab">작동 방식</div><p>테라를 내면 1달러어치 루나를 <b>새로 찍어</b> 준다. 루나가 싸질수록 1달러를 채우려면 더 많이 찍어야 한다</p></div>
+      <div class="box"><div class="lab">수업 이론</div><p>공급이 폭증하는데 사려는 사람은 사라지면 가격은 무너진다. 빚을 갚으려고 돈을 찍어 낸 바이마르 독일과 같은 모습 (09회)</p></div>
+      <div class="box"><div class="lab">결론</div><p>위기 때 쓰는 해결책이 곧 버팀목을 무너뜨린다. 거짓말과 상관없는 <b>설계의 문제</b></p></div>
+    </div>
+  </div>
+  <div class="time">1:15~1:55</div><div class="no">3</div>
+  <aside class="notes"><b>말할 것</b> 첫째, 구조입니다. 테라가 1달러 밑으로 가면 사람들은 테라를 내고, 새로 찍은 루나를 받아서 팝니다. 루나는 쏟아지는데 살 사람은 사라지니 값이 떨어지고, 값이 떨어질수록 더 많이 찍어야 합니다. 실제로 일주일 만에 루나는 3.5억 개에서 6.5조 개가 됐고, 가격은 82달러에서 사실상 0이 됐습니다. 위기 때 쓰는 해결책이 버팀목을 무너뜨리는, 설계의 문제입니다.</aside>
+</section>
+
+<!-- 4 근거 2 -->
+<section class="slide">
+  <p class="kicker">근거 ② 테라 자신의 사례 · 수업 09회 최종 대부자</p>
+  <h2>2021년 5월, 알고리즘은 혼자 버티지 못했다</h2>
+  <div class="grid2 wide">
+    <div>
+      <div class="chartwrap"><svg viewBox="0 0 760 300" class="chart" role="img" aria-label="테라 가격, 2021년 5월 10일~6월 5일">
+<rect x="298.0" y="16" width="208.0" height="250" class="shade"/>
+<text x="402.0" y="30" class="shlab" text-anchor="middle">이탈 구간</text>
+<line x1="64" x2="740" y1="266.0" y2="266.0" class="grid"/><text x="56" y="270.0" class="ax" text-anchor="end">$0.90</text>
+<line x1="64" x2="740" y1="203.5" y2="203.5" class="grid"/><text x="56" y="207.5" class="ax" text-anchor="end">$0.93</text>
+<line x1="64" x2="740" y1="141.0" y2="141.0" class="grid"/><text x="56" y="145.0" class="ax" text-anchor="end">$0.96</text>
+<line x1="64" x2="740" y1="78.5" y2="78.5" class="grid"/><text x="56" y="82.5" class="ax" text-anchor="end">$0.99</text>
+<line x1="64" x2="740" y1="16.0" y2="16.0" class="grid"/><text x="56" y="20.0" class="ax" text-anchor="end">$1.02</text>
+<line x1="64" x2="740" y1="57.7" y2="57.7" class="ref"/><text x="740" y="51.7" class="reflab" text-anchor="end">1달러</text>
+<text x="64.0" y="290" class="ax" text-anchor="middle">05/10</text>
+<text x="402.0" y="290" class="ax" text-anchor="middle">05/23</text>
+<text x="740.0" y="290" class="ax" text-anchor="middle">06/05</text>
+<path d="M64.0,62.9 L90.0,60.2 L116.0,76.3 L142.0,69.3 L168.0,42.9 L194.0,94.0 L220.0,61.7 L246.0,25.5 L272.0,70.4 L298.0,73.7 L324.0,101.6 L376.0,86.5 L402.0,155.5 L454.0,122.6 L480.0,81.3 L506.0,58.0 L532.0,75.3 L558.0,44.4 L584.0,58.3 L610.0,76.4 L636.0,53.9 L662.0,59.8 L688.0,58.5 L714.0,60.2 L740.0,58.3" class="line"/>
+<circle cx="402.0" cy="155.5" r="5" class="mk"/><text x="412.0" y="145.5" class="mklab" text-anchor="start">$0.953 (일별 최저)</text>
+<rect x="64.0" y="16" width="13.0" height="250" class="hit" data-x="64.0" data-y="62.9" data-tip="2021-05-10 · $0.997"/>
+<rect x="77.0" y="16" width="26.0" height="250" class="hit" data-x="90.0" data-y="60.2" data-tip="2021-05-11 · $0.999"/>
+<rect x="103.0" y="16" width="26.0" height="250" class="hit" data-x="116.0" data-y="76.3" data-tip="2021-05-12 · $0.991"/>
+<rect x="129.0" y="16" width="26.0" height="250" class="hit" data-x="142.0" data-y="69.3" data-tip="2021-05-13 · $0.994"/>
+<rect x="155.0" y="16" width="26.0" height="250" class="hit" data-x="168.0" data-y="42.9" data-tip="2021-05-14 · $1.007"/>
+<rect x="181.0" y="16" width="26.0" height="250" class="hit" data-x="194.0" data-y="94.0" data-tip="2021-05-15 · $0.983"/>
+<rect x="207.0" y="16" width="26.0" height="250" class="hit" data-x="220.0" data-y="61.7" data-tip="2021-05-16 · $0.998"/>
+<rect x="233.0" y="16" width="26.0" height="250" class="hit" data-x="246.0" data-y="25.5" data-tip="2021-05-17 · $1.015"/>
+<rect x="259.0" y="16" width="26.0" height="250" class="hit" data-x="272.0" data-y="70.4" data-tip="2021-05-18 · $0.994"/>
+<rect x="285.0" y="16" width="26.0" height="250" class="hit" data-x="298.0" data-y="73.7" data-tip="2021-05-19 · $0.992"/>
+<rect x="311.0" y="16" width="39.0" height="250" class="hit" data-x="324.0" data-y="101.6" data-tip="2021-05-20 · $0.979"/>
+<rect x="350.0" y="16" width="39.0" height="250" class="hit" data-x="376.0" data-y="86.5" data-tip="2021-05-22 · $0.986"/>
+<rect x="389.0" y="16" width="39.0" height="250" class="hit" data-x="402.0" data-y="155.5" data-tip="2021-05-23 · $0.953"/>
+<rect x="428.0" y="16" width="39.0" height="250" class="hit" data-x="454.0" data-y="122.6" data-tip="2021-05-25 · $0.969"/>
+<rect x="467.0" y="16" width="26.0" height="250" class="hit" data-x="480.0" data-y="81.3" data-tip="2021-05-26 · $0.989"/>
+<rect x="493.0" y="16" width="26.0" height="250" class="hit" data-x="506.0" data-y="58.0" data-tip="2021-05-27 · $1.000"/>
+<rect x="519.0" y="16" width="26.0" height="250" class="hit" data-x="532.0" data-y="75.3" data-tip="2021-05-28 · $0.992"/>
+<rect x="545.0" y="16" width="26.0" height="250" class="hit" data-x="558.0" data-y="44.4" data-tip="2021-05-29 · $1.006"/>
+<rect x="571.0" y="16" width="26.0" height="250" class="hit" data-x="584.0" data-y="58.3" data-tip="2021-05-30 · $1.000"/>
+<rect x="597.0" y="16" width="26.0" height="250" class="hit" data-x="610.0" data-y="76.4" data-tip="2021-05-31 · $0.991"/>
+<rect x="623.0" y="16" width="26.0" height="250" class="hit" data-x="636.0" data-y="53.9" data-tip="2021-06-01 · $1.002"/>
+<rect x="649.0" y="16" width="26.0" height="250" class="hit" data-x="662.0" data-y="59.8" data-tip="2021-06-02 · $0.999"/>
+<rect x="675.0" y="16" width="26.0" height="250" class="hit" data-x="688.0" data-y="58.5" data-tip="2021-06-03 · $1.000"/>
+<rect x="701.0" y="16" width="26.0" height="250" class="hit" data-x="714.0" data-y="60.2" data-tip="2021-06-04 · $0.999"/>
+<rect x="727.0" y="16" width="13.0" height="250" class="hit" data-x="740.0" data-y="58.3" data-tip="2021-06-05 · $1.000"/>
+<line class="cross" x1="0" x2="0" y1="16" y2="266"/><circle class="dot" r="5" cx="-10" cy="-10"/>
+</svg><div class="tip"></div></div>
+      <div class="cap">테라 가격, 2021.5.10~6.5, 일별 (하루 중 최저는 더 낮았음). 출처 DefiLlama 가격 API</div>
+      <div class="box" style="margin-top:10px"><div class="lab">SEC (2024년 12월)</div><p>트레이딩 회사 Tai Mo Shan(점프 크립토 자회사)이 테라를 2천만 달러 넘게 사들여 받쳤다. 대가로 루나를 시세보다 싸게 살 권리를 받았다</p></div>
+    </div>
+    <div class="stack">
+      <div class="box"><div class="lab">수업 이론</div><p>작은 의심이 대규모 인출로 번지면 중앙은행이 <b>최종 대부자</b>로 막는다. 단, <b>담보가 건전한 곳</b>에만 빌려준다</p></div>
+      <div class="box"><div class="lab">테라에는</div><p>중앙은행이 없었고, 담보는 자기가 찍은 루나뿐이었다. <b>진짜 중앙은행이 있었어도 빌려주지 않았을 구조</b></p></div>
+      <div class="box"><div class="lab">내 해석</div><p>사기의 본질은 "최종 대부자 없이도 버틴다"고 속인 것. 숨긴 사실 자체가 구조가 혼자서는 안 된다는 증거</p></div>
+    </div>
+  </div>
+  <div class="time">1:55~2:45</div><div class="no">4</div>
+  <aside class="notes"><b>말할 것</b> 둘째, 테라 자신의 기록입니다. 2021년 5월 테라가 흔들렸다가 돌아왔습니다. 권도형은 알고리즘이 해냈다고 했지만, SEC에 따르면 한 트레이딩 회사가 테라를 2천만 달러 넘게 사들인 덕분이었고, 그 대가로 루나를 싸게 살 권리를 받았습니다. 수업에서 금융 위기는 중앙은행이 최종 대부자로 막지만, 담보가 건전한 곳에만 빌려준다고 배웠습니다. 테라의 담보는 자기가 찍은 루나뿐이었습니다. 사기가 숨긴 건 이 구조가 혼자서는 서지 못한다는 사실입니다.</aside>
+</section>
+
+<!-- 5 사기가 없었다면 -->
+<section class="slide">
+  <p class="kicker">근거 ② 이어서</p>
+  <h2>"사기가 없었다면"의 두 가지 경우, 둘 다 무너진다</h2>
+  <div class="grid2" style="flex:0 0 auto">
+    <div class="box"><div class="lab">경우 가. 구제가 없었다면</div>
+      <p style="margin-top:6px">2021년 5월, 외부 매수 없이 혼자 버텨야 했다. 앞 장처럼 그때 이미 무너졌을 것이다</p></div>
+    <div class="box"><div class="lab">경우 나. 구제는 있었고, 공개했다면</div>
+      <p style="margin-top:6px">"누가 받쳐 줘야 1달러가 되는 코인"임이 알려진다. 다음 위기에는 더 큰 구제자가 필요하다</p></div>
+  </div>
+  <div class="tiles" style="margin-top:18px">
+    <div class="tile"><div class="v">비트코인 약 8만 개</div><div class="l">2022년 5월, 운영 측이 직접 받치려고 쓴 준비금 (약 30억 달러)</div></div>
+    <div class="tile"><div class="v">313개</div><div class="l">5월 16일 남은 비트코인. 그래도 테라는 0.12달러</div></div>
+  </div>
+  <p class="small">출처: LFG 5월 16일 발표 (Fortune, Bitcoin Magazine 보도). 2022년에는 공개된 구제자가 있었는데도 무너졌다</p>
+  <div class="time">2:45~3:15</div><div class="no">5</div>
+  <aside class="notes"><b>말할 것</b> 그럼 사기가 없었다면 어땠을까요. 구제가 없었다면 2021년에 무너졌을 겁니다. 구제를 공개했다면, 테라는 누가 받쳐 줘야 하는 코인이 됩니다. 실제로 2022년에는 운영 측이 공개적으로 비트코인 8만 개, 약 30억 달러를 썼지만 막지 못했습니다. 어느 쪽이든 결과는 같습니다.</aside>
+</section>
+
+<!-- 6 근거 3 -->
+<section class="slide">
+  <p class="kicker">근거 ③ 비교 집단</p>
+  <h2>자기 코인에 기댄 스테이블코인은, 사기 판결 없이도 무너졌다</h2>
+  <table>
+    <thead><tr><th>코인</th><th>시기</th><th>자기 코인 의존</th><th>최저가 (일별)</th><th>0.9달러 아래</th><th>법원의 사기 판단</th></tr></thead>
+    <tbody>
+      <tr><td>아이언 (IRON)</td><td>2021년 6월</td><td>25% (나머지 75%는 달러 코인)</td><td>0.75달러</td><td>약 3주</td><td>찾지 못함</td></tr>
+      <tr><td>엠프티 셋 달러 (ESD)</td><td>2020~2021년</td><td>100% (담보 없음)</td><td>0.02달러</td><td>300일 이상</td><td>찾지 못함</td></tr>
+      <tr><td>뉴트리노 (USDN)</td><td>2022~2023년</td><td>거의 100% (WAVES)</td><td>0.02달러</td><td>1년 이상</td><td>찾지 못함</td></tr>
+      <tr class="terra"><td>테라 (UST)</td><td>2022년 5월</td><td>100% (루나)</td><td>0.12달러</td><td>회복 못 함</td><td class="yes">있음</td></tr>
+    </tbody>
+  </table>
+  <div class="box" style="margin-top:14px"><div class="lab">읽는 법</div><p>넷 다 기준(0.9달러 아래 2주 이상)을 넘었다. 자기 코인 의존이 클수록 더 깊이 떨어졌고, 25%만 기댄 아이언도 3주를 버티지 못했다</p></div>
+  <p class="small" style="margin-top:8px">가격은 DefiLlama 일별 자료로 직접 계산. "찾지 못함"은 조사한 범위 기준. 베이시스 캐시는 권도형이 가명으로 공동 창업했다는 보도가 있어 뺐다</p>
+  <div class="time">3:15~3:50</div><div class="no">6</div>
+  <aside class="notes"><b>말할 것</b> 셋째, 비교 집단입니다. 사기 판결은 없고 1달러를 자기 코인에 기댄 스테이블코인들을 같은 잣대로 재 봤습니다. 넷 다 무너졌고, 자기 코인에 많이 기댈수록 더 깊이 떨어졌습니다. 25%만 기댄 아이언도 3주를 못 버텼습니다. 사기가 원인이라면 이 코인들은 살아남았어야 합니다.</aside>
+</section>
+
+<!-- 7 사기가 한 일 -->
+<section class="slide">
+  <p class="kicker">그럼 사기는 무엇을 했나</p>
+  <h2>21억 달러에서 멈췄을 문제를, 188억 달러까지 키웠다</h2>
+  <div class="grid2 wide">
+    <div>
+      <div class="chartwrap"><svg viewBox="0 0 760 300" class="chart" role="img" aria-label="테라 발행량, 2021년 1월~2022년 5월 9일">
+<line x1="64" x2="740" y1="266.0" y2="266.0" class="grid"/><text x="56" y="270.0" class="ax" text-anchor="end">0</text>
+<line x1="64" x2="740" y1="203.5" y2="203.5" class="grid"/><text x="56" y="207.5" class="ax" text-anchor="end">50억 달러</text>
+<line x1="64" x2="740" y1="141.0" y2="141.0" class="grid"/><text x="56" y="145.0" class="ax" text-anchor="end">100억 달러</text>
+<line x1="64" x2="740" y1="78.5" y2="78.5" class="grid"/><text x="56" y="82.5" class="ax" text-anchor="end">150억 달러</text>
+<line x1="64" x2="740" y1="16.0" y2="16.0" class="grid"/><text x="56" y="20.0" class="ax" text-anchor="end">200억 달러</text>
+<text x="64.0" y="290" class="ax" text-anchor="middle">21.01</text>
+<text x="144.9" y="290" class="ax" text-anchor="middle">21.03</text>
+<text x="228.5" y="290" class="ax" text-anchor="middle">21.05</text>
+<text x="312.2" y="290" class="ax" text-anchor="middle">21.07</text>
+<text x="397.2" y="290" class="ax" text-anchor="middle">21.09</text>
+<text x="480.8" y="290" class="ax" text-anchor="middle">21.11</text>
+<text x="564.5" y="290" class="ax" text-anchor="middle">22.01</text>
+<text x="645.4" y="290" class="ax" text-anchor="middle">22.03</text>
+<text x="729.0" y="290" class="ax" text-anchor="middle">22.05</text>
+<path d="M64.0,263.7 L65.4,263.7 L66.7,263.7 L68.1,263.7 L69.5,263.7 L70.9,263.7 L72.2,263.6 L73.6,263.7 L75.0,263.7 L76.3,263.7 L77.7,263.7 L79.1,263.7 L80.5,263.6 L81.8,263.6 L83.2,263.5 L84.6,263.6 L85.9,263.6 L87.3,263.6 L88.7,263.5 L90.1,263.6 L91.4,263.5 L92.8,263.4 L94.2,263.3 L95.5,263.2 L96.9,263.2 L98.3,262.9 L99.7,262.8 L101.0,262.8 L102.4,262.7 L103.8,262.7 L105.1,262.6 L106.5,262.6 L107.9,262.7 L109.2,262.6 L110.6,262.7 L112.0,262.8 L113.4,262.7 L114.7,262.7 L116.1,262.7 L117.5,262.6 L118.8,262.4 L120.2,262.2 L121.6,261.9 L123.0,261.4 L124.3,261.0 L125.7,260.7 L127.1,260.5 L128.4,260.2 L129.8,259.9 L131.2,259.7 L132.6,259.5 L133.9,259.3 L135.3,259.0 L136.7,258.7 L138.0,258.6 L139.4,258.4 L140.8,258.1 L142.2,257.8 L143.5,257.6 L144.9,257.3 L146.3,257.2 L147.6,257.0 L149.0,256.9 L150.4,256.6 L151.8,256.4 L153.1,256.3 L154.5,256.2 L155.9,255.9 L157.2,255.6 L158.6,255.2 L160.0,254.7 L161.4,254.0 L162.7,253.4 L164.1,253.2 L165.5,252.7 L166.8,251.8 L168.2,251.1 L169.6,250.4 L171.0,249.9 L172.3,249.7 L173.7,249.3 L175.1,248.9 L176.4,248.5 L177.8,248.2 L179.2,248.0 L180.6,247.4 L181.9,247.1 L183.3,246.2 L184.7,246.3 L186.0,246.0 L187.4,245.7 L188.8,245.4 L190.2,245.2 L191.5,245.1 L192.9,245.0 L194.3,244.9 L195.6,244.7 L197.0,244.7 L198.4,244.3 L199.7,244.2 L201.1,244.0 L202.5,244.1 L203.9,244.1 L205.2,243.7 L206.6,243.8 L208.0,243.7 L209.3,243.3 L210.7,243.6 L212.1,243.4 L213.5,243.4 L214.8,243.1 L216.2,242.9 L217.6,242.6 L218.9,242.5 L220.3,242.9 L221.7,242.5 L223.1,242.4 L224.4,241.9 L225.8,241.8 L227.2,241.1 L228.5,241.0 L229.9,241.2 L231.3,241.5 L232.7,241.1 L234.0,241.3 L235.4,240.9 L236.8,240.7 L238.1,240.4 L239.5,240.5 L240.9,240.2 L242.3,240.3 L243.6,240.1 L245.0,239.7 L246.4,239.8 L247.7,239.7 L249.1,240.1 L250.5,239.8 L251.9,239.7 L253.2,239.7 L254.6,240.0 L256.0,240.1 L257.3,240.5 L258.7,240.3 L260.1,241.3 L261.5,241.5 L262.8,241.3 L264.2,241.2 L265.6,241.5 L266.9,241.3 L268.3,241.4 L269.7,241.7 L271.1,241.6 L272.4,241.6 L273.8,241.7 L275.2,241.7 L276.5,241.9 L277.9,241.9 L279.3,242.0 L280.6,242.2 L282.0,242.1 L283.4,241.9 L284.8,242.2 L286.1,242.3 L287.5,242.1 L288.9,242.2 L290.2,242.1 L291.6,242.1 L293.0,242.2 L294.4,242.2 L295.7,242.1 L297.1,242.0 L298.5,242.1 L299.8,242.1 L301.2,242.1 L302.6,242.1 L304.0,242.1 L305.3,242.0 L306.7,242.1 L308.1,242.0 L309.4,242.1 L310.8,242.1 L312.2,242.1 L313.6,242.1 L314.9,241.8 L316.3,241.8 L317.7,241.9 L319.0,241.9 L320.4,241.8 L321.8,241.9 L323.2,241.8 L324.5,241.9 L325.9,241.8 L327.3,241.8 L328.6,241.7 L330.0,241.8 L331.4,240.9 L332.8,241.0 L334.1,240.9 L335.5,240.8 L336.9,240.8 L338.2,240.7 L339.6,240.7 L341.0,240.7 L342.4,240.7 L343.7,240.6 L345.1,240.6 L346.5,240.4 L347.8,240.7 L349.2,240.6 L350.6,240.6 L352.0,240.5 L353.3,240.4 L354.7,240.5 L356.1,240.5 L357.4,240.4 L358.8,240.3 L360.2,240.3 L361.5,240.4 L362.9,240.2 L364.3,240.1 L365.7,240.3 L367.0,239.9 L368.4,239.9 L369.8,239.9 L371.1,239.6 L372.5,239.6 L373.9,239.6 L375.3,239.7 L376.6,239.3 L378.0,238.8 L379.4,238.4 L380.7,237.9 L382.1,237.8 L383.5,237.7 L384.9,237.3 L386.2,237.3 L387.6,237.2 L389.0,237.0 L390.3,236.8 L391.7,236.6 L393.1,236.5 L394.5,236.5 L395.8,236.3 L397.2,236.0 L398.6,235.8 L399.9,235.7 L401.3,235.7 L402.7,235.4 L404.1,235.4 L405.4,235.3 L406.8,235.2 L408.2,235.2 L409.5,235.0 L410.9,234.4 L412.3,234.0 L413.7,234.0 L415.0,233.9 L416.4,233.7 L417.8,233.6 L419.1,233.5 L420.5,233.3 L421.9,233.3 L423.3,233.2 L424.6,233.1 L426.0,233.2 L427.4,233.0 L428.7,232.8 L430.1,232.7 L431.5,232.6 L432.9,232.6 L434.2,233.0 L435.6,232.7 L437.0,232.4 L438.3,232.5 L439.7,232.5 L441.1,232.5 L442.5,232.5 L443.8,232.3 L445.2,232.3 L446.6,232.3 L447.9,232.2 L449.3,232.0 L450.7,231.9 L452.0,232.0 L453.4,231.8 L454.8,231.8 L456.2,231.8 L457.5,231.9 L458.9,231.7 L460.3,231.8 L461.6,231.7 L463.0,231.7 L464.4,231.7 L465.8,231.7 L467.1,231.8 L468.5,231.6 L469.9,231.4 L471.2,231.5 L472.6,231.3 L474.0,231.3 L475.4,231.6 L476.7,231.5 L478.1,231.3 L479.5,231.0 L480.8,231.1 L482.2,230.9 L483.6,230.7 L485.0,230.6 L486.3,230.4 L487.7,230.0 L489.1,230.1 L490.4,229.9 L491.8,229.9 L493.2,229.8 L494.6,225.1 L495.9,219.4 L497.3,213.9 L498.7,208.4 L500.0,202.9 L501.4,197.5 L502.8,193.0 L504.2,188.6 L505.5,184.0 L506.9,179.2 L508.3,175.8 L509.6,175.9 L511.0,176.2 L512.4,175.8 L513.8,175.7 L515.1,175.1 L516.5,174.3 L517.9,173.7 L519.2,172.6 L520.6,171.9 L522.0,170.5 L523.4,170.1 L524.7,168.8 L526.1,167.4 L527.5,165.9 L528.8,164.1 L530.2,163.0 L531.6,161.8 L532.9,160.2 L534.3,159.0 L535.7,158.3 L537.1,158.1 L538.4,157.9 L539.8,157.2 L541.2,156.2 L542.5,156.1 L543.9,156.2 L545.3,155.7 L546.7,154.6 L548.0,153.9 L549.4,151.1 L550.8,149.4 L552.1,147.4 L553.5,145.7 L554.9,143.7 L556.3,142.2 L557.6,141.5 L559.0,140.6 L560.4,140.2 L561.7,140.4 L563.1,139.4 L564.5,139.3 L565.9,139.0 L567.2,139.1 L568.6,137.8 L570.0,136.9 L571.3,135.9 L572.7,135.6 L574.1,135.4 L575.5,135.4 L576.8,135.6 L578.2,134.6 L579.6,134.0 L580.9,133.9 L582.3,133.4 L583.7,133.2 L585.1,132.8 L586.4,132.4 L587.8,131.4 L589.2,131.5 L590.5,131.1 L591.9,130.2 L593.3,129.5 L594.7,128.2 L596.0,127.7 L597.4,125.8 L598.8,125.9 L600.1,125.4 L601.5,125.1 L602.9,125.5 L604.3,125.0 L605.6,125.0 L607.0,125.2 L608.4,125.0 L609.7,124.7 L611.1,124.7 L612.5,124.5 L613.8,124.8 L615.2,124.6 L616.6,125.3 L618.0,125.1 L619.3,125.1 L620.7,125.3 L622.1,124.0 L623.4,123.3 L624.8,122.2 L626.2,121.5 L627.6,120.3 L628.9,119.3 L630.3,118.2 L631.7,116.1 L633.0,115.0 L634.4,114.7 L635.8,113.6 L637.2,112.4 L638.5,111.2 L639.9,109.5 L641.3,108.1 L642.6,106.7 L644.0,104.5 L645.4,103.9 L646.8,102.4 L648.1,100.3 L649.5,98.6 L650.9,96.6 L652.2,95.5 L653.6,93.8 L655.0,93.3 L656.4,90.7 L657.7,89.0 L659.1,86.3 L660.5,84.7 L661.8,83.1 L663.2,82.6 L664.6,81.9 L666.0,79.7 L667.3,78.2 L668.7,76.1 L670.1,75.0 L671.4,74.1 L672.8,72.9 L674.2,71.5 L675.6,70.3 L676.9,69.0 L678.3,68.1 L679.7,66.3 L681.0,64.6 L682.4,64.2 L683.8,63.7 L685.2,62.7 L686.5,61.6 L687.9,61.7 L689.3,60.2 L690.6,59.7 L692.0,59.0 L693.4,58.4 L694.8,57.2 L696.1,56.9 L697.5,56.8 L698.9,56.1 L700.2,56.7 L701.6,56.3 L703.0,56.0 L704.3,54.6 L705.7,53.5 L707.1,51.7 L708.5,50.1 L709.8,48.7 L711.2,47.3 L712.6,45.7 L713.9,44.1 L715.3,42.5 L716.7,41.4 L718.1,40.2 L719.4,39.2 L720.8,38.5 L722.2,37.6 L723.5,36.0 L724.9,35.5 L726.3,35.2 L727.7,35.2 L729.0,34.0 L730.4,34.1 L731.8,33.3 L733.1,32.5 L734.5,32.2 L735.9,32.6 L737.3,31.4 L738.6,32.1 L740.0,33.1" class="line"/>
+<circle cx="253.2" cy="239.7" r="5" class="mk"/><text x="263.2" y="229.7" class="mklab" text-anchor="start">21억 달러 (2021.5.19)</text>
+<circle cx="737.3" cy="31.4" r="5" class="mk"/><text x="727.3" y="21.4" class="mklab" text-anchor="end">188억 달러 (2022.5.7)</text>
+<rect x="64.0" y="16" width="0.7" height="250" class="hit" data-x="64.0" data-y="263.7" data-tip="2021-01-01 · 2억 달러"/>
+<rect x="64.7" y="16" width="1.4" height="250" class="hit" data-x="65.4" data-y="263.7" data-tip="2021-01-02 · 2억 달러"/>
+<rect x="66.1" y="16" width="1.4" height="250" class="hit" data-x="66.7" data-y="263.7" data-tip="2021-01-03 · 2억 달러"/>
+<rect x="67.4" y="16" width="1.4" height="250" class="hit" data-x="68.1" data-y="263.7" data-tip="2021-01-04 · 2억 달러"/>
+<rect x="68.8" y="16" width="1.4" height="250" class="hit" data-x="69.5" data-y="263.7" data-tip="2021-01-05 · 2억 달러"/>
+<rect x="70.2" y="16" width="1.4" height="250" class="hit" data-x="70.9" data-y="263.7" data-tip="2021-01-06 · 2억 달러"/>
+<rect x="71.5" y="16" width="1.4" height="250" class="hit" data-x="72.2" data-y="263.6" data-tip="2021-01-07 · 2억 달러"/>
+<rect x="72.9" y="16" width="1.4" height="250" class="hit" data-x="73.6" data-y="263.7" data-tip="2021-01-08 · 2억 달러"/>
+<rect x="74.3" y="16" width="1.4" height="250" class="hit" data-x="75.0" data-y="263.7" data-tip="2021-01-09 · 2억 달러"/>
+<rect x="75.7" y="16" width="1.4" height="250" class="hit" data-x="76.3" data-y="263.7" data-tip="2021-01-10 · 2억 달러"/>
+<rect x="77.0" y="16" width="1.4" height="250" class="hit" data-x="77.7" data-y="263.7" data-tip="2021-01-11 · 2억 달러"/>
+<rect x="78.4" y="16" width="1.4" height="250" class="hit" data-x="79.1" data-y="263.7" data-tip="2021-01-12 · 2억 달러"/>
+<rect x="79.8" y="16" width="1.4" height="250" class="hit" data-x="80.5" data-y="263.6" data-tip="2021-01-13 · 2억 달러"/>
+<rect x="81.1" y="16" width="1.4" height="250" class="hit" data-x="81.8" data-y="263.6" data-tip="2021-01-14 · 2억 달러"/>
+<rect x="82.5" y="16" width="1.4" height="250" class="hit" data-x="83.2" data-y="263.5" data-tip="2021-01-15 · 2억 달러"/>
+<rect x="83.9" y="16" width="1.4" height="250" class="hit" data-x="84.6" data-y="263.6" data-tip="2021-01-16 · 2억 달러"/>
+<rect x="85.3" y="16" width="1.4" height="250" class="hit" data-x="85.9" data-y="263.6" data-tip="2021-01-17 · 2억 달러"/>
+<rect x="86.6" y="16" width="1.4" height="250" class="hit" data-x="87.3" data-y="263.6" data-tip="2021-01-18 · 2억 달러"/>
+<rect x="88.0" y="16" width="1.4" height="250" class="hit" data-x="88.7" data-y="263.5" data-tip="2021-01-19 · 2억 달러"/>
+<rect x="89.4" y="16" width="1.4" height="250" class="hit" data-x="90.1" data-y="263.6" data-tip="2021-01-20 · 2억 달러"/>
+<rect x="90.7" y="16" width="1.4" height="250" class="hit" data-x="91.4" data-y="263.5" data-tip="2021-01-21 · 2억 달러"/>
+<rect x="92.1" y="16" width="1.4" height="250" class="hit" data-x="92.8" data-y="263.4" data-tip="2021-01-22 · 2억 달러"/>
+<rect x="93.5" y="16" width="1.4" height="250" class="hit" data-x="94.2" data-y="263.3" data-tip="2021-01-23 · 2억 달러"/>
+<rect x="94.9" y="16" width="1.4" height="250" class="hit" data-x="95.5" data-y="263.2" data-tip="2021-01-24 · 2억 달러"/>
+<rect x="96.2" y="16" width="1.4" height="250" class="hit" data-x="96.9" data-y="263.2" data-tip="2021-01-25 · 2억 달러"/>
+<rect x="97.6" y="16" width="1.4" height="250" class="hit" data-x="98.3" data-y="262.9" data-tip="2021-01-26 · 2억 달러"/>
+<rect x="99.0" y="16" width="1.4" height="250" class="hit" data-x="99.7" data-y="262.8" data-tip="2021-01-27 · 3억 달러"/>
+<rect x="100.3" y="16" width="1.4" height="250" class="hit" data-x="101.0" data-y="262.8" data-tip="2021-01-28 · 3억 달러"/>
+<rect x="101.7" y="16" width="1.4" height="250" class="hit" data-x="102.4" data-y="262.7" data-tip="2021-01-29 · 3억 달러"/>
+<rect x="103.1" y="16" width="1.4" height="250" class="hit" data-x="103.8" data-y="262.7" data-tip="2021-01-30 · 3억 달러"/>
+<rect x="104.5" y="16" width="1.4" height="250" class="hit" data-x="105.1" data-y="262.6" data-tip="2021-01-31 · 3억 달러"/>
+<rect x="105.8" y="16" width="1.4" height="250" class="hit" data-x="106.5" data-y="262.6" data-tip="2021-02-01 · 3억 달러"/>
+<rect x="107.2" y="16" width="1.4" height="250" class="hit" data-x="107.9" data-y="262.7" data-tip="2021-02-02 · 3억 달러"/>
+<rect x="108.6" y="16" width="1.4" height="250" class="hit" data-x="109.2" data-y="262.6" data-tip="2021-02-03 · 3억 달러"/>
+<rect x="109.9" y="16" width="1.4" height="250" class="hit" data-x="110.6" data-y="262.7" data-tip="2021-02-04 · 3억 달러"/>
+<rect x="111.3" y="16" width="1.4" height="250" class="hit" data-x="112.0" data-y="262.8" data-tip="2021-02-05 · 3억 달러"/>
+<rect x="112.7" y="16" width="1.4" height="250" class="hit" data-x="113.4" data-y="262.7" data-tip="2021-02-06 · 3억 달러"/>
+<rect x="114.0" y="16" width="1.4" height="250" class="hit" data-x="114.7" data-y="262.7" data-tip="2021-02-07 · 3억 달러"/>
+<rect x="115.4" y="16" width="1.4" height="250" class="hit" data-x="116.1" data-y="262.7" data-tip="2021-02-08 · 3억 달러"/>
+<rect x="116.8" y="16" width="1.4" height="250" class="hit" data-x="117.5" data-y="262.6" data-tip="2021-02-09 · 3억 달러"/>
+<rect x="118.2" y="16" width="1.4" height="250" class="hit" data-x="118.8" data-y="262.4" data-tip="2021-02-10 · 3억 달러"/>
+<rect x="119.5" y="16" width="1.4" height="250" class="hit" data-x="120.2" data-y="262.2" data-tip="2021-02-11 · 3억 달러"/>
+<rect x="120.9" y="16" width="1.4" height="250" class="hit" data-x="121.6" data-y="261.9" data-tip="2021-02-12 · 3억 달러"/>
+<rect x="122.3" y="16" width="1.4" height="250" class="hit" data-x="123.0" data-y="261.4" data-tip="2021-02-13 · 4억 달러"/>
+<rect x="123.6" y="16" width="1.4" height="250" class="hit" data-x="124.3" data-y="261.0" data-tip="2021-02-14 · 4억 달러"/>
+<rect x="125.0" y="16" width="1.4" height="250" class="hit" data-x="125.7" data-y="260.7" data-tip="2021-02-15 · 4억 달러"/>
+<rect x="126.4" y="16" width="1.4" height="250" class="hit" data-x="127.1" data-y="260.5" data-tip="2021-02-16 · 4억 달러"/>
+<rect x="127.8" y="16" width="1.4" height="250" class="hit" data-x="128.4" data-y="260.2" data-tip="2021-02-17 · 5억 달러"/>
+<rect x="129.1" y="16" width="1.4" height="250" class="hit" data-x="129.8" data-y="259.9" data-tip="2021-02-18 · 5억 달러"/>
+<rect x="130.5" y="16" width="1.4" height="250" class="hit" data-x="131.2" data-y="259.7" data-tip="2021-02-19 · 5억 달러"/>
+<rect x="131.9" y="16" width="1.4" height="250" class="hit" data-x="132.6" data-y="259.5" data-tip="2021-02-20 · 5억 달러"/>
+<rect x="133.2" y="16" width="1.4" height="250" class="hit" data-x="133.9" data-y="259.3" data-tip="2021-02-21 · 5억 달러"/>
+<rect x="134.6" y="16" width="1.4" height="250" class="hit" data-x="135.3" data-y="259.0" data-tip="2021-02-22 · 6억 달러"/>
+<rect x="136.0" y="16" width="1.4" height="250" class="hit" data-x="136.7" data-y="258.7" data-tip="2021-02-23 · 6억 달러"/>
+<rect x="137.4" y="16" width="1.4" height="250" class="hit" data-x="138.0" data-y="258.6" data-tip="2021-02-24 · 6억 달러"/>
+<rect x="138.7" y="16" width="1.4" height="250" class="hit" data-x="139.4" data-y="258.4" data-tip="2021-02-25 · 6억 달러"/>
+<rect x="140.1" y="16" width="1.4" height="250" class="hit" data-x="140.8" data-y="258.1" data-tip="2021-02-26 · 6억 달러"/>
+<rect x="141.5" y="16" width="1.4" height="250" class="hit" data-x="142.2" data-y="257.8" data-tip="2021-02-27 · 7억 달러"/>
+<rect x="142.8" y="16" width="1.4" height="250" class="hit" data-x="143.5" data-y="257.6" data-tip="2021-02-28 · 7억 달러"/>
+<rect x="144.2" y="16" width="1.4" height="250" class="hit" data-x="144.9" data-y="257.3" data-tip="2021-03-01 · 7억 달러"/>
+<rect x="145.6" y="16" width="1.4" height="250" class="hit" data-x="146.3" data-y="257.2" data-tip="2021-03-02 · 7억 달러"/>
+<rect x="147.0" y="16" width="1.4" height="250" class="hit" data-x="147.6" data-y="257.0" data-tip="2021-03-03 · 7억 달러"/>
+<rect x="148.3" y="16" width="1.4" height="250" class="hit" data-x="149.0" data-y="256.9" data-tip="2021-03-04 · 7억 달러"/>
+<rect x="149.7" y="16" width="1.4" height="250" class="hit" data-x="150.4" data-y="256.6" data-tip="2021-03-05 · 7억 달러"/>
+<rect x="151.1" y="16" width="1.4" height="250" class="hit" data-x="151.8" data-y="256.4" data-tip="2021-03-06 · 8억 달러"/>
+<rect x="152.4" y="16" width="1.4" height="250" class="hit" data-x="153.1" data-y="256.3" data-tip="2021-03-07 · 8억 달러"/>
+<rect x="153.8" y="16" width="1.4" height="250" class="hit" data-x="154.5" data-y="256.2" data-tip="2021-03-08 · 8억 달러"/>
+<rect x="155.2" y="16" width="1.4" height="250" class="hit" data-x="155.9" data-y="255.9" data-tip="2021-03-09 · 8억 달러"/>
+<rect x="156.6" y="16" width="1.4" height="250" class="hit" data-x="157.2" data-y="255.6" data-tip="2021-03-10 · 8억 달러"/>
+<rect x="157.9" y="16" width="1.4" height="250" class="hit" data-x="158.6" data-y="255.2" data-tip="2021-03-11 · 9억 달러"/>
+<rect x="159.3" y="16" width="1.4" height="250" class="hit" data-x="160.0" data-y="254.7" data-tip="2021-03-12 · 9억 달러"/>
+<rect x="160.7" y="16" width="1.4" height="250" class="hit" data-x="161.4" data-y="254.0" data-tip="2021-03-13 · 10억 달러"/>
+<rect x="162.0" y="16" width="1.4" height="250" class="hit" data-x="162.7" data-y="253.4" data-tip="2021-03-14 · 10억 달러"/>
+<rect x="163.4" y="16" width="1.4" height="250" class="hit" data-x="164.1" data-y="253.2" data-tip="2021-03-15 · 10억 달러"/>
+<rect x="164.8" y="16" width="1.4" height="250" class="hit" data-x="165.5" data-y="252.7" data-tip="2021-03-16 · 11억 달러"/>
+<rect x="166.2" y="16" width="1.4" height="250" class="hit" data-x="166.8" data-y="251.8" data-tip="2021-03-17 · 11억 달러"/>
+<rect x="167.5" y="16" width="1.4" height="250" class="hit" data-x="168.2" data-y="251.1" data-tip="2021-03-18 · 12억 달러"/>
+<rect x="168.9" y="16" width="1.4" height="250" class="hit" data-x="169.6" data-y="250.4" data-tip="2021-03-19 · 12억 달러"/>
+<rect x="170.3" y="16" width="1.4" height="250" class="hit" data-x="171.0" data-y="249.9" data-tip="2021-03-20 · 13억 달러"/>
+<rect x="171.6" y="16" width="1.4" height="250" class="hit" data-x="172.3" data-y="249.7" data-tip="2021-03-21 · 13억 달러"/>
+<rect x="173.0" y="16" width="1.4" height="250" class="hit" data-x="173.7" data-y="249.3" data-tip="2021-03-22 · 13억 달러"/>
+<rect x="174.4" y="16" width="1.4" height="250" class="hit" data-x="175.1" data-y="248.9" data-tip="2021-03-23 · 14억 달러"/>
+<rect x="175.8" y="16" width="1.4" height="250" class="hit" data-x="176.4" data-y="248.5" data-tip="2021-03-24 · 14억 달러"/>
+<rect x="177.1" y="16" width="1.4" height="250" class="hit" data-x="177.8" data-y="248.2" data-tip="2021-03-25 · 14억 달러"/>
+<rect x="178.5" y="16" width="1.4" height="250" class="hit" data-x="179.2" data-y="248.0" data-tip="2021-03-26 · 14억 달러"/>
+<rect x="179.9" y="16" width="1.4" height="250" class="hit" data-x="180.6" data-y="247.4" data-tip="2021-03-27 · 15억 달러"/>
+<rect x="181.2" y="16" width="1.4" height="250" class="hit" data-x="181.9" data-y="247.1" data-tip="2021-03-28 · 15억 달러"/>
+<rect x="182.6" y="16" width="1.4" height="250" class="hit" data-x="183.3" data-y="246.2" data-tip="2021-03-29 · 16억 달러"/>
+<rect x="184.0" y="16" width="1.4" height="250" class="hit" data-x="184.7" data-y="246.3" data-tip="2021-03-30 · 16억 달러"/>
+<rect x="185.4" y="16" width="1.4" height="250" class="hit" data-x="186.0" data-y="246.0" data-tip="2021-03-31 · 16억 달러"/>
+<rect x="186.7" y="16" width="1.4" height="250" class="hit" data-x="187.4" data-y="245.7" data-tip="2021-04-01 · 16억 달러"/>
+<rect x="188.1" y="16" width="1.4" height="250" class="hit" data-x="188.8" data-y="245.4" data-tip="2021-04-02 · 16억 달러"/>
+<rect x="189.5" y="16" width="1.4" height="250" class="hit" data-x="190.2" data-y="245.2" data-tip="2021-04-03 · 17억 달러"/>
+<rect x="190.8" y="16" width="1.4" height="250" class="hit" data-x="191.5" data-y="245.1" data-tip="2021-04-04 · 17억 달러"/>
+<rect x="192.2" y="16" width="1.4" height="250" class="hit" data-x="192.9" data-y="245.0" data-tip="2021-04-05 · 17억 달러"/>
+<rect x="193.6" y="16" width="1.4" height="250" class="hit" data-x="194.3" data-y="244.9" data-tip="2021-04-06 · 17억 달러"/>
+<rect x="194.9" y="16" width="1.4" height="250" class="hit" data-x="195.6" data-y="244.7" data-tip="2021-04-07 · 17억 달러"/>
+<rect x="196.3" y="16" width="1.4" height="250" class="hit" data-x="197.0" data-y="244.7" data-tip="2021-04-08 · 17억 달러"/>
+<rect x="197.7" y="16" width="1.4" height="250" class="hit" data-x="198.4" data-y="244.3" data-tip="2021-04-09 · 17억 달러"/>
+<rect x="199.1" y="16" width="1.4" height="250" class="hit" data-x="199.7" data-y="244.2" data-tip="2021-04-10 · 17억 달러"/>
+<rect x="200.4" y="16" width="1.4" height="250" class="hit" data-x="201.1" data-y="244.0" data-tip="2021-04-11 · 18억 달러"/>
+<rect x="201.8" y="16" width="1.4" height="250" class="hit" data-x="202.5" data-y="244.1" data-tip="2021-04-12 · 17억 달러"/>
+<rect x="203.2" y="16" width="1.4" height="250" class="hit" data-x="203.9" data-y="244.1" data-tip="2021-04-13 · 18억 달러"/>
+<rect x="204.5" y="16" width="1.4" height="250" class="hit" data-x="205.2" data-y="243.7" data-tip="2021-04-14 · 18억 달러"/>
+<rect x="205.9" y="16" width="1.4" height="250" class="hit" data-x="206.6" data-y="243.8" data-tip="2021-04-15 · 18억 달러"/>
+<rect x="207.3" y="16" width="1.4" height="250" class="hit" data-x="208.0" data-y="243.7" data-tip="2021-04-16 · 18억 달러"/>
+<rect x="208.7" y="16" width="1.4" height="250" class="hit" data-x="209.3" data-y="243.3" data-tip="2021-04-17 · 18억 달러"/>
+<rect x="210.0" y="16" width="1.4" height="250" class="hit" data-x="210.7" data-y="243.6" data-tip="2021-04-18 · 18억 달러"/>
+<rect x="211.4" y="16" width="1.4" height="250" class="hit" data-x="212.1" data-y="243.4" data-tip="2021-04-19 · 18억 달러"/>
+<rect x="212.8" y="16" width="1.4" height="250" class="hit" data-x="213.5" data-y="243.4" data-tip="2021-04-20 · 18억 달러"/>
+<rect x="214.1" y="16" width="1.4" height="250" class="hit" data-x="214.8" data-y="243.1" data-tip="2021-04-21 · 18억 달러"/>
+<rect x="215.5" y="16" width="1.4" height="250" class="hit" data-x="216.2" data-y="242.9" data-tip="2021-04-22 · 18억 달러"/>
+<rect x="216.9" y="16" width="1.4" height="250" class="hit" data-x="217.6" data-y="242.6" data-tip="2021-04-23 · 19억 달러"/>
+<rect x="218.3" y="16" width="1.4" height="250" class="hit" data-x="218.9" data-y="242.5" data-tip="2021-04-24 · 19억 달러"/>
+<rect x="219.6" y="16" width="1.4" height="250" class="hit" data-x="220.3" data-y="242.9" data-tip="2021-04-25 · 19억 달러"/>
+<rect x="221.0" y="16" width="1.4" height="250" class="hit" data-x="221.7" data-y="242.5" data-tip="2021-04-26 · 19억 달러"/>
+<rect x="222.4" y="16" width="1.4" height="250" class="hit" data-x="223.1" data-y="242.4" data-tip="2021-04-27 · 19억 달러"/>
+<rect x="223.7" y="16" width="1.4" height="250" class="hit" data-x="224.4" data-y="241.9" data-tip="2021-04-28 · 19억 달러"/>
+<rect x="225.1" y="16" width="1.4" height="250" class="hit" data-x="225.8" data-y="241.8" data-tip="2021-04-29 · 19억 달러"/>
+<rect x="226.5" y="16" width="1.4" height="250" class="hit" data-x="227.2" data-y="241.1" data-tip="2021-04-30 · 20억 달러"/>
+<rect x="227.9" y="16" width="1.4" height="250" class="hit" data-x="228.5" data-y="241.0" data-tip="2021-05-01 · 20억 달러"/>
+<rect x="229.2" y="16" width="1.4" height="250" class="hit" data-x="229.9" data-y="241.2" data-tip="2021-05-02 · 20억 달러"/>
+<rect x="230.6" y="16" width="1.4" height="250" class="hit" data-x="231.3" data-y="241.5" data-tip="2021-05-03 · 20억 달러"/>
+<rect x="232.0" y="16" width="1.4" height="250" class="hit" data-x="232.7" data-y="241.1" data-tip="2021-05-04 · 20억 달러"/>
+<rect x="233.3" y="16" width="1.4" height="250" class="hit" data-x="234.0" data-y="241.3" data-tip="2021-05-05 · 20억 달러"/>
+<rect x="234.7" y="16" width="1.4" height="250" class="hit" data-x="235.4" data-y="240.9" data-tip="2021-05-06 · 20억 달러"/>
+<rect x="236.1" y="16" width="1.4" height="250" class="hit" data-x="236.8" data-y="240.7" data-tip="2021-05-07 · 20억 달러"/>
+<rect x="237.5" y="16" width="1.4" height="250" class="hit" data-x="238.1" data-y="240.4" data-tip="2021-05-08 · 20억 달러"/>
+<rect x="238.8" y="16" width="1.4" height="250" class="hit" data-x="239.5" data-y="240.5" data-tip="2021-05-09 · 20억 달러"/>
+<rect x="240.2" y="16" width="1.4" height="250" class="hit" data-x="240.9" data-y="240.2" data-tip="2021-05-10 · 21억 달러"/>
+<rect x="241.6" y="16" width="1.4" height="250" class="hit" data-x="242.3" data-y="240.3" data-tip="2021-05-11 · 21억 달러"/>
+<rect x="242.9" y="16" width="1.4" height="250" class="hit" data-x="243.6" data-y="240.1" data-tip="2021-05-12 · 21억 달러"/>
+<rect x="244.3" y="16" width="1.4" height="250" class="hit" data-x="245.0" data-y="239.7" data-tip="2021-05-13 · 21억 달러"/>
+<rect x="245.7" y="16" width="1.4" height="250" class="hit" data-x="246.4" data-y="239.8" data-tip="2021-05-14 · 21억 달러"/>
+<rect x="247.1" y="16" width="1.4" height="250" class="hit" data-x="247.7" data-y="239.7" data-tip="2021-05-15 · 21억 달러"/>
+<rect x="248.4" y="16" width="1.4" height="250" class="hit" data-x="249.1" data-y="240.1" data-tip="2021-05-16 · 21억 달러"/>
+<rect x="249.8" y="16" width="1.4" height="250" class="hit" data-x="250.5" data-y="239.8" data-tip="2021-05-17 · 21억 달러"/>
+<rect x="251.2" y="16" width="1.4" height="250" class="hit" data-x="251.9" data-y="239.7" data-tip="2021-05-18 · 21억 달러"/>
+<rect x="252.5" y="16" width="1.4" height="250" class="hit" data-x="253.2" data-y="239.7" data-tip="2021-05-19 · 21억 달러"/>
+<rect x="253.9" y="16" width="1.4" height="250" class="hit" data-x="254.6" data-y="240.0" data-tip="2021-05-20 · 21억 달러"/>
+<rect x="255.3" y="16" width="1.4" height="250" class="hit" data-x="256.0" data-y="240.1" data-tip="2021-05-21 · 21억 달러"/>
+<rect x="256.7" y="16" width="1.4" height="250" class="hit" data-x="257.3" data-y="240.5" data-tip="2021-05-22 · 20억 달러"/>
+<rect x="258.0" y="16" width="1.4" height="250" class="hit" data-x="258.7" data-y="240.3" data-tip="2021-05-23 · 21억 달러"/>
+<rect x="259.4" y="16" width="1.4" height="250" class="hit" data-x="260.1" data-y="241.3" data-tip="2021-05-24 · 20억 달러"/>
+<rect x="260.8" y="16" width="1.4" height="250" class="hit" data-x="261.5" data-y="241.5" data-tip="2021-05-25 · 20억 달러"/>
+<rect x="262.1" y="16" width="1.4" height="250" class="hit" data-x="262.8" data-y="241.3" data-tip="2021-05-26 · 20억 달러"/>
+<rect x="263.5" y="16" width="1.4" height="250" class="hit" data-x="264.2" data-y="241.2" data-tip="2021-05-27 · 20억 달러"/>
+<rect x="264.9" y="16" width="1.4" height="250" class="hit" data-x="265.6" data-y="241.5" data-tip="2021-05-28 · 20억 달러"/>
+<rect x="266.3" y="16" width="1.4" height="250" class="hit" data-x="266.9" data-y="241.3" data-tip="2021-05-29 · 20억 달러"/>
+<rect x="267.6" y="16" width="1.4" height="250" class="hit" data-x="268.3" data-y="241.4" data-tip="2021-05-30 · 20억 달러"/>
+<rect x="269.0" y="16" width="1.4" height="250" class="hit" data-x="269.7" data-y="241.7" data-tip="2021-05-31 · 19억 달러"/>
+<rect x="270.4" y="16" width="1.4" height="250" class="hit" data-x="271.1" data-y="241.6" data-tip="2021-06-01 · 20억 달러"/>
+<rect x="271.7" y="16" width="1.4" height="250" class="hit" data-x="272.4" data-y="241.6" data-tip="2021-06-02 · 20억 달러"/>
+<rect x="273.1" y="16" width="1.4" height="250" class="hit" data-x="273.8" data-y="241.7" data-tip="2021-06-03 · 19억 달러"/>
+<rect x="274.5" y="16" width="1.4" height="250" class="hit" data-x="275.2" data-y="241.7" data-tip="2021-06-04 · 19억 달러"/>
+<rect x="275.8" y="16" width="1.4" height="250" class="hit" data-x="276.5" data-y="241.9" data-tip="2021-06-05 · 19억 달러"/>
+<rect x="277.2" y="16" width="1.4" height="250" class="hit" data-x="277.9" data-y="241.9" data-tip="2021-06-06 · 19억 달러"/>
+<rect x="278.6" y="16" width="1.4" height="250" class="hit" data-x="279.3" data-y="242.0" data-tip="2021-06-07 · 19억 달러"/>
+<rect x="280.0" y="16" width="1.4" height="250" class="hit" data-x="280.6" data-y="242.2" data-tip="2021-06-08 · 19억 달러"/>
+<rect x="281.3" y="16" width="1.4" height="250" class="hit" data-x="282.0" data-y="242.1" data-tip="2021-06-09 · 19억 달러"/>
+<rect x="282.7" y="16" width="1.4" height="250" class="hit" data-x="283.4" data-y="241.9" data-tip="2021-06-10 · 19억 달러"/>
+<rect x="284.1" y="16" width="1.4" height="250" class="hit" data-x="284.8" data-y="242.2" data-tip="2021-06-11 · 19억 달러"/>
+<rect x="285.4" y="16" width="1.4" height="250" class="hit" data-x="286.1" data-y="242.3" data-tip="2021-06-12 · 19억 달러"/>
+<rect x="286.8" y="16" width="1.4" height="250" class="hit" data-x="287.5" data-y="242.1" data-tip="2021-06-13 · 19억 달러"/>
+<rect x="288.2" y="16" width="1.4" height="250" class="hit" data-x="288.9" data-y="242.2" data-tip="2021-06-14 · 19억 달러"/>
+<rect x="289.6" y="16" width="1.4" height="250" class="hit" data-x="290.2" data-y="242.1" data-tip="2021-06-15 · 19억 달러"/>
+<rect x="290.9" y="16" width="1.4" height="250" class="hit" data-x="291.6" data-y="242.1" data-tip="2021-06-16 · 19억 달러"/>
+<rect x="292.3" y="16" width="1.4" height="250" class="hit" data-x="293.0" data-y="242.2" data-tip="2021-06-17 · 19억 달러"/>
+<rect x="293.7" y="16" width="1.4" height="250" class="hit" data-x="294.4" data-y="242.2" data-tip="2021-06-18 · 19억 달러"/>
+<rect x="295.0" y="16" width="1.4" height="250" class="hit" data-x="295.7" data-y="242.1" data-tip="2021-06-19 · 19억 달러"/>
+<rect x="296.4" y="16" width="1.4" height="250" class="hit" data-x="297.1" data-y="242.0" data-tip="2021-06-20 · 19억 달러"/>
+<rect x="297.8" y="16" width="1.4" height="250" class="hit" data-x="298.5" data-y="242.1" data-tip="2021-06-21 · 19억 달러"/>
+<rect x="299.2" y="16" width="1.4" height="250" class="hit" data-x="299.8" data-y="242.1" data-tip="2021-06-22 · 19억 달러"/>
+<rect x="300.5" y="16" width="1.4" height="250" class="hit" data-x="301.2" data-y="242.1" data-tip="2021-06-23 · 19억 달러"/>
+<rect x="301.9" y="16" width="1.4" height="250" class="hit" data-x="302.6" data-y="242.1" data-tip="2021-06-24 · 19억 달러"/>
+<rect x="303.3" y="16" width="1.4" height="250" class="hit" data-x="304.0" data-y="242.1" data-tip="2021-06-25 · 19억 달러"/>
+<rect x="304.6" y="16" width="1.4" height="250" class="hit" data-x="305.3" data-y="242.0" data-tip="2021-06-26 · 19억 달러"/>
+<rect x="306.0" y="16" width="1.4" height="250" class="hit" data-x="306.7" data-y="242.1" data-tip="2021-06-27 · 19억 달러"/>
+<rect x="307.4" y="16" width="1.4" height="250" class="hit" data-x="308.1" data-y="242.0" data-tip="2021-06-28 · 19억 달러"/>
+<rect x="308.8" y="16" width="1.4" height="250" class="hit" data-x="309.4" data-y="242.1" data-tip="2021-06-29 · 19억 달러"/>
+<rect x="310.1" y="16" width="1.4" height="250" class="hit" data-x="310.8" data-y="242.1" data-tip="2021-06-30 · 19억 달러"/>
+<rect x="311.5" y="16" width="1.4" height="250" class="hit" data-x="312.2" data-y="242.1" data-tip="2021-07-01 · 19억 달러"/>
+<rect x="312.9" y="16" width="1.4" height="250" class="hit" data-x="313.6" data-y="242.1" data-tip="2021-07-02 · 19억 달러"/>
+<rect x="314.2" y="16" width="1.4" height="250" class="hit" data-x="314.9" data-y="241.8" data-tip="2021-07-03 · 19억 달러"/>
+<rect x="315.6" y="16" width="1.4" height="250" class="hit" data-x="316.3" data-y="241.8" data-tip="2021-07-04 · 19억 달러"/>
+<rect x="317.0" y="16" width="1.4" height="250" class="hit" data-x="317.7" data-y="241.9" data-tip="2021-07-05 · 19억 달러"/>
+<rect x="318.4" y="16" width="1.4" height="250" class="hit" data-x="319.0" data-y="241.9" data-tip="2021-07-06 · 19억 달러"/>
+<rect x="319.7" y="16" width="1.4" height="250" class="hit" data-x="320.4" data-y="241.8" data-tip="2021-07-07 · 19억 달러"/>
+<rect x="321.1" y="16" width="1.4" height="250" class="hit" data-x="321.8" data-y="241.9" data-tip="2021-07-08 · 19억 달러"/>
+<rect x="322.5" y="16" width="1.4" height="250" class="hit" data-x="323.2" data-y="241.8" data-tip="2021-07-09 · 19억 달러"/>
+<rect x="323.8" y="16" width="1.4" height="250" class="hit" data-x="324.5" data-y="241.9" data-tip="2021-07-10 · 19억 달러"/>
+<rect x="325.2" y="16" width="1.4" height="250" class="hit" data-x="325.9" data-y="241.8" data-tip="2021-07-11 · 19억 달러"/>
+<rect x="326.6" y="16" width="1.4" height="250" class="hit" data-x="327.3" data-y="241.8" data-tip="2021-07-12 · 19억 달러"/>
+<rect x="328.0" y="16" width="1.4" height="250" class="hit" data-x="328.6" data-y="241.7" data-tip="2021-07-13 · 19억 달러"/>
+<rect x="329.3" y="16" width="1.4" height="250" class="hit" data-x="330.0" data-y="241.8" data-tip="2021-07-14 · 19억 달러"/>
+<rect x="330.7" y="16" width="1.4" height="250" class="hit" data-x="331.4" data-y="240.9" data-tip="2021-07-15 · 20억 달러"/>
+<rect x="332.1" y="16" width="1.4" height="250" class="hit" data-x="332.8" data-y="241.0" data-tip="2021-07-16 · 20억 달러"/>
+<rect x="333.4" y="16" width="1.4" height="250" class="hit" data-x="334.1" data-y="240.9" data-tip="2021-07-17 · 20억 달러"/>
+<rect x="334.8" y="16" width="1.4" height="250" class="hit" data-x="335.5" data-y="240.8" data-tip="2021-07-18 · 20억 달러"/>
+<rect x="336.2" y="16" width="1.4" height="250" class="hit" data-x="336.9" data-y="240.8" data-tip="2021-07-19 · 20억 달러"/>
+<rect x="337.6" y="16" width="1.4" height="250" class="hit" data-x="338.2" data-y="240.7" data-tip="2021-07-20 · 20억 달러"/>
+<rect x="338.9" y="16" width="1.4" height="250" class="hit" data-x="339.6" data-y="240.7" data-tip="2021-07-21 · 20억 달러"/>
+<rect x="340.3" y="16" width="1.4" height="250" class="hit" data-x="341.0" data-y="240.7" data-tip="2021-07-22 · 20억 달러"/>
+<rect x="341.7" y="16" width="1.4" height="250" class="hit" data-x="342.4" data-y="240.7" data-tip="2021-07-23 · 20억 달러"/>
+<rect x="343.0" y="16" width="1.4" height="250" class="hit" data-x="343.7" data-y="240.6" data-tip="2021-07-24 · 20억 달러"/>
+<rect x="344.4" y="16" width="1.4" height="250" class="hit" data-x="345.1" data-y="240.6" data-tip="2021-07-25 · 20억 달러"/>
+<rect x="345.8" y="16" width="1.4" height="250" class="hit" data-x="346.5" data-y="240.4" data-tip="2021-07-26 · 21억 달러"/>
+<rect x="347.2" y="16" width="1.4" height="250" class="hit" data-x="347.8" data-y="240.7" data-tip="2021-07-27 · 20억 달러"/>
+<rect x="348.5" y="16" width="1.4" height="250" class="hit" data-x="349.2" data-y="240.6" data-tip="2021-07-28 · 20억 달러"/>
+<rect x="349.9" y="16" width="1.4" height="250" class="hit" data-x="350.6" data-y="240.6" data-tip="2021-07-29 · 20억 달러"/>
+<rect x="351.3" y="16" width="1.4" height="250" class="hit" data-x="352.0" data-y="240.5" data-tip="2021-07-30 · 20억 달러"/>
+<rect x="352.6" y="16" width="1.4" height="250" class="hit" data-x="353.3" data-y="240.4" data-tip="2021-07-31 · 21억 달러"/>
+<rect x="354.0" y="16" width="1.4" height="250" class="hit" data-x="354.7" data-y="240.5" data-tip="2021-08-01 · 20억 달러"/>
+<rect x="355.4" y="16" width="1.4" height="250" class="hit" data-x="356.1" data-y="240.5" data-tip="2021-08-02 · 20억 달러"/>
+<rect x="356.8" y="16" width="1.4" height="250" class="hit" data-x="357.4" data-y="240.4" data-tip="2021-08-03 · 20억 달러"/>
+<rect x="358.1" y="16" width="1.4" height="250" class="hit" data-x="358.8" data-y="240.3" data-tip="2021-08-04 · 21억 달러"/>
+<rect x="359.5" y="16" width="1.4" height="250" class="hit" data-x="360.2" data-y="240.3" data-tip="2021-08-05 · 21억 달러"/>
+<rect x="360.9" y="16" width="1.4" height="250" class="hit" data-x="361.5" data-y="240.4" data-tip="2021-08-06 · 21억 달러"/>
+<rect x="362.2" y="16" width="1.4" height="250" class="hit" data-x="362.9" data-y="240.2" data-tip="2021-08-07 · 21억 달러"/>
+<rect x="363.6" y="16" width="1.4" height="250" class="hit" data-x="364.3" data-y="240.1" data-tip="2021-08-08 · 21억 달러"/>
+<rect x="365.0" y="16" width="1.4" height="250" class="hit" data-x="365.7" data-y="240.3" data-tip="2021-08-09 · 21억 달러"/>
+<rect x="366.3" y="16" width="1.4" height="250" class="hit" data-x="367.0" data-y="239.9" data-tip="2021-08-10 · 21억 달러"/>
+<rect x="367.7" y="16" width="1.4" height="250" class="hit" data-x="368.4" data-y="239.9" data-tip="2021-08-11 · 21억 달러"/>
+<rect x="369.1" y="16" width="1.4" height="250" class="hit" data-x="369.8" data-y="239.9" data-tip="2021-08-12 · 21억 달러"/>
+<rect x="370.5" y="16" width="1.4" height="250" class="hit" data-x="371.1" data-y="239.6" data-tip="2021-08-13 · 21억 달러"/>
+<rect x="371.8" y="16" width="1.4" height="250" class="hit" data-x="372.5" data-y="239.6" data-tip="2021-08-14 · 21억 달러"/>
+<rect x="373.2" y="16" width="1.4" height="250" class="hit" data-x="373.9" data-y="239.6" data-tip="2021-08-15 · 21억 달러"/>
+<rect x="374.6" y="16" width="1.4" height="250" class="hit" data-x="375.3" data-y="239.7" data-tip="2021-08-16 · 21억 달러"/>
+<rect x="375.9" y="16" width="1.4" height="250" class="hit" data-x="376.6" data-y="239.3" data-tip="2021-08-17 · 21억 달러"/>
+<rect x="377.3" y="16" width="1.4" height="250" class="hit" data-x="378.0" data-y="238.8" data-tip="2021-08-18 · 22억 달러"/>
+<rect x="378.7" y="16" width="1.4" height="250" class="hit" data-x="379.4" data-y="238.4" data-tip="2021-08-19 · 22억 달러"/>
+<rect x="380.1" y="16" width="1.4" height="250" class="hit" data-x="380.7" data-y="237.9" data-tip="2021-08-20 · 23억 달러"/>
+<rect x="381.4" y="16" width="1.4" height="250" class="hit" data-x="382.1" data-y="237.8" data-tip="2021-08-21 · 23억 달러"/>
+<rect x="382.8" y="16" width="1.4" height="250" class="hit" data-x="383.5" data-y="237.7" data-tip="2021-08-22 · 23억 달러"/>
+<rect x="384.2" y="16" width="1.4" height="250" class="hit" data-x="384.9" data-y="237.3" data-tip="2021-08-23 · 23억 달러"/>
+<rect x="385.5" y="16" width="1.4" height="250" class="hit" data-x="386.2" data-y="237.3" data-tip="2021-08-24 · 23억 달러"/>
+<rect x="386.9" y="16" width="1.4" height="250" class="hit" data-x="387.6" data-y="237.2" data-tip="2021-08-25 · 23억 달러"/>
+<rect x="388.3" y="16" width="1.4" height="250" class="hit" data-x="389.0" data-y="237.0" data-tip="2021-08-26 · 23억 달러"/>
+<rect x="389.7" y="16" width="1.4" height="250" class="hit" data-x="390.3" data-y="236.8" data-tip="2021-08-27 · 23억 달러"/>
+<rect x="391.0" y="16" width="1.4" height="250" class="hit" data-x="391.7" data-y="236.6" data-tip="2021-08-28 · 24억 달러"/>
+<rect x="392.4" y="16" width="1.4" height="250" class="hit" data-x="393.1" data-y="236.5" data-tip="2021-08-29 · 24억 달러"/>
+<rect x="393.8" y="16" width="1.4" height="250" class="hit" data-x="394.5" data-y="236.5" data-tip="2021-08-30 · 24억 달러"/>
+<rect x="395.1" y="16" width="1.4" height="250" class="hit" data-x="395.8" data-y="236.3" data-tip="2021-08-31 · 24억 달러"/>
+<rect x="396.5" y="16" width="1.4" height="250" class="hit" data-x="397.2" data-y="236.0" data-tip="2021-09-01 · 24억 달러"/>
+<rect x="397.9" y="16" width="1.4" height="250" class="hit" data-x="398.6" data-y="235.8" data-tip="2021-09-02 · 24억 달러"/>
+<rect x="399.3" y="16" width="1.4" height="250" class="hit" data-x="399.9" data-y="235.7" data-tip="2021-09-03 · 24억 달러"/>
+<rect x="400.6" y="16" width="1.4" height="250" class="hit" data-x="401.3" data-y="235.7" data-tip="2021-09-04 · 24억 달러"/>
+<rect x="402.0" y="16" width="1.4" height="250" class="hit" data-x="402.7" data-y="235.4" data-tip="2021-09-05 · 24억 달러"/>
+<rect x="403.4" y="16" width="1.4" height="250" class="hit" data-x="404.1" data-y="235.4" data-tip="2021-09-06 · 24억 달러"/>
+<rect x="404.7" y="16" width="1.4" height="250" class="hit" data-x="405.4" data-y="235.3" data-tip="2021-09-07 · 25억 달러"/>
+<rect x="406.1" y="16" width="1.4" height="250" class="hit" data-x="406.8" data-y="235.2" data-tip="2021-09-08 · 25억 달러"/>
+<rect x="407.5" y="16" width="1.4" height="250" class="hit" data-x="408.2" data-y="235.2" data-tip="2021-09-09 · 25억 달러"/>
+<rect x="408.9" y="16" width="1.4" height="250" class="hit" data-x="409.5" data-y="235.0" data-tip="2021-09-10 · 25억 달러"/>
+<rect x="410.2" y="16" width="1.4" height="250" class="hit" data-x="410.9" data-y="234.4" data-tip="2021-09-11 · 25억 달러"/>
+<rect x="411.6" y="16" width="1.4" height="250" class="hit" data-x="412.3" data-y="234.0" data-tip="2021-09-12 · 26억 달러"/>
+<rect x="413.0" y="16" width="1.4" height="250" class="hit" data-x="413.7" data-y="234.0" data-tip="2021-09-13 · 26억 달러"/>
+<rect x="414.3" y="16" width="1.4" height="250" class="hit" data-x="415.0" data-y="233.9" data-tip="2021-09-14 · 26억 달러"/>
+<rect x="415.7" y="16" width="1.4" height="250" class="hit" data-x="416.4" data-y="233.7" data-tip="2021-09-15 · 26억 달러"/>
+<rect x="417.1" y="16" width="1.4" height="250" class="hit" data-x="417.8" data-y="233.6" data-tip="2021-09-16 · 26억 달러"/>
+<rect x="418.5" y="16" width="1.4" height="250" class="hit" data-x="419.1" data-y="233.5" data-tip="2021-09-17 · 26억 달러"/>
+<rect x="419.8" y="16" width="1.4" height="250" class="hit" data-x="420.5" data-y="233.3" data-tip="2021-09-18 · 26억 달러"/>
+<rect x="421.2" y="16" width="1.4" height="250" class="hit" data-x="421.9" data-y="233.3" data-tip="2021-09-19 · 26억 달러"/>
+<rect x="422.6" y="16" width="1.4" height="250" class="hit" data-x="423.3" data-y="233.2" data-tip="2021-09-20 · 26억 달러"/>
+<rect x="423.9" y="16" width="1.4" height="250" class="hit" data-x="424.6" data-y="233.1" data-tip="2021-09-21 · 26억 달러"/>
+<rect x="425.3" y="16" width="1.4" height="250" class="hit" data-x="426.0" data-y="233.2" data-tip="2021-09-22 · 26억 달러"/>
+<rect x="426.7" y="16" width="1.4" height="250" class="hit" data-x="427.4" data-y="233.0" data-tip="2021-09-23 · 26억 달러"/>
+<rect x="428.1" y="16" width="1.4" height="250" class="hit" data-x="428.7" data-y="232.8" data-tip="2021-09-24 · 27억 달러"/>
+<rect x="429.4" y="16" width="1.4" height="250" class="hit" data-x="430.1" data-y="232.7" data-tip="2021-09-25 · 27억 달러"/>
+<rect x="430.8" y="16" width="1.4" height="250" class="hit" data-x="431.5" data-y="232.6" data-tip="2021-09-26 · 27억 달러"/>
+<rect x="432.2" y="16" width="1.4" height="250" class="hit" data-x="432.9" data-y="232.6" data-tip="2021-09-27 · 27억 달러"/>
+<rect x="433.5" y="16" width="1.4" height="250" class="hit" data-x="434.2" data-y="233.0" data-tip="2021-09-28 · 26억 달러"/>
+<rect x="434.9" y="16" width="1.4" height="250" class="hit" data-x="435.6" data-y="232.7" data-tip="2021-09-29 · 27억 달러"/>
+<rect x="436.3" y="16" width="1.4" height="250" class="hit" data-x="437.0" data-y="232.4" data-tip="2021-09-30 · 27억 달러"/>
+<rect x="437.7" y="16" width="1.4" height="250" class="hit" data-x="438.3" data-y="232.5" data-tip="2021-10-01 · 27억 달러"/>
+<rect x="439.0" y="16" width="1.4" height="250" class="hit" data-x="439.7" data-y="232.5" data-tip="2021-10-02 · 27억 달러"/>
+<rect x="440.4" y="16" width="1.4" height="250" class="hit" data-x="441.1" data-y="232.5" data-tip="2021-10-03 · 27억 달러"/>
+<rect x="441.8" y="16" width="1.4" height="250" class="hit" data-x="442.5" data-y="232.5" data-tip="2021-10-04 · 27억 달러"/>
+<rect x="443.1" y="16" width="1.4" height="250" class="hit" data-x="443.8" data-y="232.3" data-tip="2021-10-05 · 27억 달러"/>
+<rect x="444.5" y="16" width="1.4" height="250" class="hit" data-x="445.2" data-y="232.3" data-tip="2021-10-06 · 27억 달러"/>
+<rect x="445.9" y="16" width="1.4" height="250" class="hit" data-x="446.6" data-y="232.3" data-tip="2021-10-07 · 27억 달러"/>
+<rect x="447.2" y="16" width="1.4" height="250" class="hit" data-x="447.9" data-y="232.2" data-tip="2021-10-08 · 27억 달러"/>
+<rect x="448.6" y="16" width="1.4" height="250" class="hit" data-x="449.3" data-y="232.0" data-tip="2021-10-09 · 27억 달러"/>
+<rect x="450.0" y="16" width="1.4" height="250" class="hit" data-x="450.7" data-y="231.9" data-tip="2021-10-10 · 27억 달러"/>
+<rect x="451.4" y="16" width="1.4" height="250" class="hit" data-x="452.0" data-y="232.0" data-tip="2021-10-11 · 27억 달러"/>
+<rect x="452.7" y="16" width="1.4" height="250" class="hit" data-x="453.4" data-y="231.8" data-tip="2021-10-12 · 27억 달러"/>
+<rect x="454.1" y="16" width="1.4" height="250" class="hit" data-x="454.8" data-y="231.8" data-tip="2021-10-13 · 27억 달러"/>
+<rect x="455.5" y="16" width="1.4" height="250" class="hit" data-x="456.2" data-y="231.8" data-tip="2021-10-14 · 27억 달러"/>
+<rect x="456.8" y="16" width="1.4" height="250" class="hit" data-x="457.5" data-y="231.9" data-tip="2021-10-15 · 27억 달러"/>
+<rect x="458.2" y="16" width="1.4" height="250" class="hit" data-x="458.9" data-y="231.7" data-tip="2021-10-16 · 27억 달러"/>
+<rect x="459.6" y="16" width="1.4" height="250" class="hit" data-x="460.3" data-y="231.8" data-tip="2021-10-17 · 27억 달러"/>
+<rect x="461.0" y="16" width="1.4" height="250" class="hit" data-x="461.6" data-y="231.7" data-tip="2021-10-18 · 27억 달러"/>
+<rect x="462.3" y="16" width="1.4" height="250" class="hit" data-x="463.0" data-y="231.7" data-tip="2021-10-19 · 27억 달러"/>
+<rect x="463.7" y="16" width="1.4" height="250" class="hit" data-x="464.4" data-y="231.7" data-tip="2021-10-20 · 27억 달러"/>
+<rect x="465.1" y="16" width="1.4" height="250" class="hit" data-x="465.8" data-y="231.7" data-tip="2021-10-21 · 27억 달러"/>
+<rect x="466.4" y="16" width="1.4" height="250" class="hit" data-x="467.1" data-y="231.8" data-tip="2021-10-22 · 27억 달러"/>
+<rect x="467.8" y="16" width="1.4" height="250" class="hit" data-x="468.5" data-y="231.6" data-tip="2021-10-23 · 28억 달러"/>
+<rect x="469.2" y="16" width="1.4" height="250" class="hit" data-x="469.9" data-y="231.4" data-tip="2021-10-24 · 28억 달러"/>
+<rect x="470.6" y="16" width="1.4" height="250" class="hit" data-x="471.2" data-y="231.5" data-tip="2021-10-25 · 28억 달러"/>
+<rect x="471.9" y="16" width="1.4" height="250" class="hit" data-x="472.6" data-y="231.3" data-tip="2021-10-26 · 28억 달러"/>
+<rect x="473.3" y="16" width="1.4" height="250" class="hit" data-x="474.0" data-y="231.3" data-tip="2021-10-27 · 28억 달러"/>
+<rect x="474.7" y="16" width="1.4" height="250" class="hit" data-x="475.4" data-y="231.6" data-tip="2021-10-28 · 28억 달러"/>
+<rect x="476.0" y="16" width="1.4" height="250" class="hit" data-x="476.7" data-y="231.5" data-tip="2021-10-29 · 28억 달러"/>
+<rect x="477.4" y="16" width="1.4" height="250" class="hit" data-x="478.1" data-y="231.3" data-tip="2021-10-30 · 28억 달러"/>
+<rect x="478.8" y="16" width="1.4" height="250" class="hit" data-x="479.5" data-y="231.0" data-tip="2021-10-31 · 28억 달러"/>
+<rect x="480.2" y="16" width="1.4" height="250" class="hit" data-x="480.8" data-y="231.1" data-tip="2021-11-01 · 28억 달러"/>
+<rect x="481.5" y="16" width="1.4" height="250" class="hit" data-x="482.2" data-y="230.9" data-tip="2021-11-02 · 28억 달러"/>
+<rect x="482.9" y="16" width="1.4" height="250" class="hit" data-x="483.6" data-y="230.7" data-tip="2021-11-03 · 28억 달러"/>
+<rect x="484.3" y="16" width="1.4" height="250" class="hit" data-x="485.0" data-y="230.6" data-tip="2021-11-04 · 28억 달러"/>
+<rect x="485.6" y="16" width="1.4" height="250" class="hit" data-x="486.3" data-y="230.4" data-tip="2021-11-05 · 28억 달러"/>
+<rect x="487.0" y="16" width="1.4" height="250" class="hit" data-x="487.7" data-y="230.0" data-tip="2021-11-06 · 29억 달러"/>
+<rect x="488.4" y="16" width="1.4" height="250" class="hit" data-x="489.1" data-y="230.1" data-tip="2021-11-07 · 29억 달러"/>
+<rect x="489.8" y="16" width="1.4" height="250" class="hit" data-x="490.4" data-y="229.9" data-tip="2021-11-08 · 29억 달러"/>
+<rect x="491.1" y="16" width="1.4" height="250" class="hit" data-x="491.8" data-y="229.9" data-tip="2021-11-09 · 29억 달러"/>
+<rect x="492.5" y="16" width="1.4" height="250" class="hit" data-x="493.2" data-y="229.8" data-tip="2021-11-10 · 29억 달러"/>
+<rect x="493.9" y="16" width="1.4" height="250" class="hit" data-x="494.6" data-y="225.1" data-tip="2021-11-11 · 33억 달러"/>
+<rect x="495.2" y="16" width="1.4" height="250" class="hit" data-x="495.9" data-y="219.4" data-tip="2021-11-12 · 37억 달러"/>
+<rect x="496.6" y="16" width="1.4" height="250" class="hit" data-x="497.3" data-y="213.9" data-tip="2021-11-13 · 42억 달러"/>
+<rect x="498.0" y="16" width="1.4" height="250" class="hit" data-x="498.7" data-y="208.4" data-tip="2021-11-14 · 46억 달러"/>
+<rect x="499.4" y="16" width="1.4" height="250" class="hit" data-x="500.0" data-y="202.9" data-tip="2021-11-15 · 51억 달러"/>
+<rect x="500.7" y="16" width="1.4" height="250" class="hit" data-x="501.4" data-y="197.5" data-tip="2021-11-16 · 55억 달러"/>
+<rect x="502.1" y="16" width="1.4" height="250" class="hit" data-x="502.8" data-y="193.0" data-tip="2021-11-17 · 58억 달러"/>
+<rect x="503.5" y="16" width="1.4" height="250" class="hit" data-x="504.2" data-y="188.6" data-tip="2021-11-18 · 62억 달러"/>
+<rect x="504.8" y="16" width="1.4" height="250" class="hit" data-x="505.5" data-y="184.0" data-tip="2021-11-19 · 66억 달러"/>
+<rect x="506.2" y="16" width="1.4" height="250" class="hit" data-x="506.9" data-y="179.2" data-tip="2021-11-20 · 69억 달러"/>
+<rect x="507.6" y="16" width="1.4" height="250" class="hit" data-x="508.3" data-y="175.8" data-tip="2021-11-21 · 72억 달러"/>
+<rect x="509.0" y="16" width="1.4" height="250" class="hit" data-x="509.6" data-y="175.9" data-tip="2021-11-22 · 72억 달러"/>
+<rect x="510.3" y="16" width="1.4" height="250" class="hit" data-x="511.0" data-y="176.2" data-tip="2021-11-23 · 72억 달러"/>
+<rect x="511.7" y="16" width="1.4" height="250" class="hit" data-x="512.4" data-y="175.8" data-tip="2021-11-24 · 72억 달러"/>
+<rect x="513.1" y="16" width="1.4" height="250" class="hit" data-x="513.8" data-y="175.7" data-tip="2021-11-25 · 72억 달러"/>
+<rect x="514.4" y="16" width="1.4" height="250" class="hit" data-x="515.1" data-y="175.1" data-tip="2021-11-26 · 73억 달러"/>
+<rect x="515.8" y="16" width="1.4" height="250" class="hit" data-x="516.5" data-y="174.3" data-tip="2021-11-27 · 73억 달러"/>
+<rect x="517.2" y="16" width="1.4" height="250" class="hit" data-x="517.9" data-y="173.7" data-tip="2021-11-28 · 74억 달러"/>
+<rect x="518.6" y="16" width="1.4" height="250" class="hit" data-x="519.2" data-y="172.6" data-tip="2021-11-29 · 75억 달러"/>
+<rect x="519.9" y="16" width="1.4" height="250" class="hit" data-x="520.6" data-y="171.9" data-tip="2021-11-30 · 75억 달러"/>
+<rect x="521.3" y="16" width="1.4" height="250" class="hit" data-x="522.0" data-y="170.5" data-tip="2021-12-01 · 76억 달러"/>
+<rect x="522.7" y="16" width="1.4" height="250" class="hit" data-x="523.4" data-y="170.1" data-tip="2021-12-02 · 77억 달러"/>
+<rect x="524.0" y="16" width="1.4" height="250" class="hit" data-x="524.7" data-y="168.8" data-tip="2021-12-03 · 78억 달러"/>
+<rect x="525.4" y="16" width="1.4" height="250" class="hit" data-x="526.1" data-y="167.4" data-tip="2021-12-04 · 79억 달러"/>
+<rect x="526.8" y="16" width="1.4" height="250" class="hit" data-x="527.5" data-y="165.9" data-tip="2021-12-05 · 80억 달러"/>
+<rect x="528.2" y="16" width="1.4" height="250" class="hit" data-x="528.8" data-y="164.1" data-tip="2021-12-06 · 81억 달러"/>
+<rect x="529.5" y="16" width="1.4" height="250" class="hit" data-x="530.2" data-y="163.0" data-tip="2021-12-07 · 82억 달러"/>
+<rect x="530.9" y="16" width="1.4" height="250" class="hit" data-x="531.6" data-y="161.8" data-tip="2021-12-08 · 83억 달러"/>
+<rect x="532.3" y="16" width="1.4" height="250" class="hit" data-x="532.9" data-y="160.2" data-tip="2021-12-09 · 85억 달러"/>
+<rect x="533.6" y="16" width="1.4" height="250" class="hit" data-x="534.3" data-y="159.0" data-tip="2021-12-10 · 86억 달러"/>
+<rect x="535.0" y="16" width="1.4" height="250" class="hit" data-x="535.7" data-y="158.3" data-tip="2021-12-11 · 86억 달러"/>
+<rect x="536.4" y="16" width="1.4" height="250" class="hit" data-x="537.1" data-y="158.1" data-tip="2021-12-12 · 86억 달러"/>
+<rect x="537.7" y="16" width="1.4" height="250" class="hit" data-x="538.4" data-y="157.9" data-tip="2021-12-13 · 86억 달러"/>
+<rect x="539.1" y="16" width="1.4" height="250" class="hit" data-x="539.8" data-y="157.2" data-tip="2021-12-14 · 87억 달러"/>
+<rect x="540.5" y="16" width="1.4" height="250" class="hit" data-x="541.2" data-y="156.2" data-tip="2021-12-15 · 88억 달러"/>
+<rect x="541.9" y="16" width="1.4" height="250" class="hit" data-x="542.5" data-y="156.1" data-tip="2021-12-16 · 88억 달러"/>
+<rect x="543.2" y="16" width="1.4" height="250" class="hit" data-x="543.9" data-y="156.2" data-tip="2021-12-17 · 88억 달러"/>
+<rect x="544.6" y="16" width="1.4" height="250" class="hit" data-x="545.3" data-y="155.7" data-tip="2021-12-18 · 88억 달러"/>
+<rect x="546.0" y="16" width="1.4" height="250" class="hit" data-x="546.7" data-y="154.6" data-tip="2021-12-19 · 89억 달러"/>
+<rect x="547.3" y="16" width="1.4" height="250" class="hit" data-x="548.0" data-y="153.9" data-tip="2021-12-20 · 90억 달러"/>
+<rect x="548.7" y="16" width="1.4" height="250" class="hit" data-x="549.4" data-y="151.1" data-tip="2021-12-21 · 92억 달러"/>
+<rect x="550.1" y="16" width="1.4" height="250" class="hit" data-x="550.8" data-y="149.4" data-tip="2021-12-22 · 93억 달러"/>
+<rect x="551.5" y="16" width="1.4" height="250" class="hit" data-x="552.1" data-y="147.4" data-tip="2021-12-23 · 95억 달러"/>
+<rect x="552.8" y="16" width="1.4" height="250" class="hit" data-x="553.5" data-y="145.7" data-tip="2021-12-24 · 96억 달러"/>
+<rect x="554.2" y="16" width="1.4" height="250" class="hit" data-x="554.9" data-y="143.7" data-tip="2021-12-25 · 98억 달러"/>
+<rect x="555.6" y="16" width="1.4" height="250" class="hit" data-x="556.3" data-y="142.2" data-tip="2021-12-26 · 99억 달러"/>
+<rect x="556.9" y="16" width="1.4" height="250" class="hit" data-x="557.6" data-y="141.5" data-tip="2021-12-27 · 100억 달러"/>
+<rect x="558.3" y="16" width="1.4" height="250" class="hit" data-x="559.0" data-y="140.6" data-tip="2021-12-28 · 100억 달러"/>
+<rect x="559.7" y="16" width="1.4" height="250" class="hit" data-x="560.4" data-y="140.2" data-tip="2021-12-29 · 101억 달러"/>
+<rect x="561.1" y="16" width="1.4" height="250" class="hit" data-x="561.7" data-y="140.4" data-tip="2021-12-30 · 100억 달러"/>
+<rect x="562.4" y="16" width="1.4" height="250" class="hit" data-x="563.1" data-y="139.4" data-tip="2021-12-31 · 101억 달러"/>
+<rect x="563.8" y="16" width="1.4" height="250" class="hit" data-x="564.5" data-y="139.3" data-tip="2022-01-01 · 101억 달러"/>
+<rect x="565.2" y="16" width="1.4" height="250" class="hit" data-x="565.9" data-y="139.0" data-tip="2022-01-02 · 102억 달러"/>
+<rect x="566.5" y="16" width="1.4" height="250" class="hit" data-x="567.2" data-y="139.1" data-tip="2022-01-03 · 102억 달러"/>
+<rect x="567.9" y="16" width="1.4" height="250" class="hit" data-x="568.6" data-y="137.8" data-tip="2022-01-04 · 103억 달러"/>
+<rect x="569.3" y="16" width="1.4" height="250" class="hit" data-x="570.0" data-y="136.9" data-tip="2022-01-05 · 103억 달러"/>
+<rect x="570.7" y="16" width="1.4" height="250" class="hit" data-x="571.3" data-y="135.9" data-tip="2022-01-06 · 104억 달러"/>
+<rect x="572.0" y="16" width="1.4" height="250" class="hit" data-x="572.7" data-y="135.6" data-tip="2022-01-07 · 104억 달러"/>
+<rect x="573.4" y="16" width="1.4" height="250" class="hit" data-x="574.1" data-y="135.4" data-tip="2022-01-08 · 104억 달러"/>
+<rect x="574.8" y="16" width="1.4" height="250" class="hit" data-x="575.5" data-y="135.4" data-tip="2022-01-09 · 105억 달러"/>
+<rect x="576.1" y="16" width="1.4" height="250" class="hit" data-x="576.8" data-y="135.6" data-tip="2022-01-10 · 104억 달러"/>
+<rect x="577.5" y="16" width="1.4" height="250" class="hit" data-x="578.2" data-y="134.6" data-tip="2022-01-11 · 105억 달러"/>
+<rect x="578.9" y="16" width="1.4" height="250" class="hit" data-x="579.6" data-y="134.0" data-tip="2022-01-12 · 106억 달러"/>
+<rect x="580.3" y="16" width="1.4" height="250" class="hit" data-x="580.9" data-y="133.9" data-tip="2022-01-13 · 106억 달러"/>
+<rect x="581.6" y="16" width="1.4" height="250" class="hit" data-x="582.3" data-y="133.4" data-tip="2022-01-14 · 106억 달러"/>
+<rect x="583.0" y="16" width="1.4" height="250" class="hit" data-x="583.7" data-y="133.2" data-tip="2022-01-15 · 106억 달러"/>
+<rect x="584.4" y="16" width="1.4" height="250" class="hit" data-x="585.1" data-y="132.8" data-tip="2022-01-16 · 107억 달러"/>
+<rect x="585.7" y="16" width="1.4" height="250" class="hit" data-x="586.4" data-y="132.4" data-tip="2022-01-17 · 107억 달러"/>
+<rect x="587.1" y="16" width="1.4" height="250" class="hit" data-x="587.8" data-y="131.4" data-tip="2022-01-18 · 108억 달러"/>
+<rect x="588.5" y="16" width="1.4" height="250" class="hit" data-x="589.2" data-y="131.5" data-tip="2022-01-19 · 108억 달러"/>
+<rect x="589.9" y="16" width="1.4" height="250" class="hit" data-x="590.5" data-y="131.1" data-tip="2022-01-20 · 108억 달러"/>
+<rect x="591.2" y="16" width="1.4" height="250" class="hit" data-x="591.9" data-y="130.2" data-tip="2022-01-21 · 109억 달러"/>
+<rect x="592.6" y="16" width="1.4" height="250" class="hit" data-x="593.3" data-y="129.5" data-tip="2022-01-22 · 109억 달러"/>
+<rect x="594.0" y="16" width="1.4" height="250" class="hit" data-x="594.7" data-y="128.2" data-tip="2022-01-23 · 110억 달러"/>
+<rect x="595.3" y="16" width="1.4" height="250" class="hit" data-x="596.0" data-y="127.7" data-tip="2022-01-24 · 111억 달러"/>
+<rect x="596.7" y="16" width="1.4" height="250" class="hit" data-x="597.4" data-y="125.8" data-tip="2022-01-25 · 112억 달러"/>
+<rect x="598.1" y="16" width="1.4" height="250" class="hit" data-x="598.8" data-y="125.9" data-tip="2022-01-26 · 112억 달러"/>
+<rect x="599.5" y="16" width="1.4" height="250" class="hit" data-x="600.1" data-y="125.4" data-tip="2022-01-27 · 113억 달러"/>
+<rect x="600.8" y="16" width="1.4" height="250" class="hit" data-x="601.5" data-y="125.1" data-tip="2022-01-28 · 113억 달러"/>
+<rect x="602.2" y="16" width="1.4" height="250" class="hit" data-x="602.9" data-y="125.5" data-tip="2022-01-29 · 112억 달러"/>
+<rect x="603.6" y="16" width="1.4" height="250" class="hit" data-x="604.3" data-y="125.0" data-tip="2022-01-30 · 113억 달러"/>
+<rect x="604.9" y="16" width="1.4" height="250" class="hit" data-x="605.6" data-y="125.0" data-tip="2022-01-31 · 113억 달러"/>
+<rect x="606.3" y="16" width="1.4" height="250" class="hit" data-x="607.0" data-y="125.2" data-tip="2022-02-01 · 113억 달러"/>
+<rect x="607.7" y="16" width="1.4" height="250" class="hit" data-x="608.4" data-y="125.0" data-tip="2022-02-02 · 113억 달러"/>
+<rect x="609.1" y="16" width="1.4" height="250" class="hit" data-x="609.7" data-y="124.7" data-tip="2022-02-03 · 113억 달러"/>
+<rect x="610.4" y="16" width="1.4" height="250" class="hit" data-x="611.1" data-y="124.7" data-tip="2022-02-04 · 113억 달러"/>
+<rect x="611.8" y="16" width="1.4" height="250" class="hit" data-x="612.5" data-y="124.5" data-tip="2022-02-05 · 113억 달러"/>
+<rect x="613.2" y="16" width="1.4" height="250" class="hit" data-x="613.8" data-y="124.8" data-tip="2022-02-06 · 113억 달러"/>
+<rect x="614.5" y="16" width="1.4" height="250" class="hit" data-x="615.2" data-y="124.6" data-tip="2022-02-07 · 113억 달러"/>
+<rect x="615.9" y="16" width="1.4" height="250" class="hit" data-x="616.6" data-y="125.3" data-tip="2022-02-08 · 113억 달러"/>
+<rect x="617.3" y="16" width="1.4" height="250" class="hit" data-x="618.0" data-y="125.1" data-tip="2022-02-09 · 113억 달러"/>
+<rect x="618.6" y="16" width="1.4" height="250" class="hit" data-x="619.3" data-y="125.1" data-tip="2022-02-10 · 113억 달러"/>
+<rect x="620.0" y="16" width="1.4" height="250" class="hit" data-x="620.7" data-y="125.3" data-tip="2022-02-11 · 113억 달러"/>
+<rect x="621.4" y="16" width="1.4" height="250" class="hit" data-x="622.1" data-y="124.0" data-tip="2022-02-12 · 114억 달러"/>
+<rect x="622.8" y="16" width="1.4" height="250" class="hit" data-x="623.4" data-y="123.3" data-tip="2022-02-13 · 114억 달러"/>
+<rect x="624.1" y="16" width="1.4" height="250" class="hit" data-x="624.8" data-y="122.2" data-tip="2022-02-14 · 115억 달러"/>
+<rect x="625.5" y="16" width="1.4" height="250" class="hit" data-x="626.2" data-y="121.5" data-tip="2022-02-15 · 116억 달러"/>
+<rect x="626.9" y="16" width="1.4" height="250" class="hit" data-x="627.6" data-y="120.3" data-tip="2022-02-16 · 117억 달러"/>
+<rect x="628.2" y="16" width="1.4" height="250" class="hit" data-x="628.9" data-y="119.3" data-tip="2022-02-17 · 117억 달러"/>
+<rect x="629.6" y="16" width="1.4" height="250" class="hit" data-x="630.3" data-y="118.2" data-tip="2022-02-18 · 118억 달러"/>
+<rect x="631.0" y="16" width="1.4" height="250" class="hit" data-x="631.7" data-y="116.1" data-tip="2022-02-19 · 120억 달러"/>
+<rect x="632.4" y="16" width="1.4" height="250" class="hit" data-x="633.0" data-y="115.0" data-tip="2022-02-20 · 121억 달러"/>
+<rect x="633.7" y="16" width="1.4" height="250" class="hit" data-x="634.4" data-y="114.7" data-tip="2022-02-21 · 121억 달러"/>
+<rect x="635.1" y="16" width="1.4" height="250" class="hit" data-x="635.8" data-y="113.6" data-tip="2022-02-22 · 122억 달러"/>
+<rect x="636.5" y="16" width="1.4" height="250" class="hit" data-x="637.2" data-y="112.4" data-tip="2022-02-23 · 123억 달러"/>
+<rect x="637.8" y="16" width="1.4" height="250" class="hit" data-x="638.5" data-y="111.2" data-tip="2022-02-24 · 124억 달러"/>
+<rect x="639.2" y="16" width="1.4" height="250" class="hit" data-x="639.9" data-y="109.5" data-tip="2022-02-25 · 125억 달러"/>
+<rect x="640.6" y="16" width="1.4" height="250" class="hit" data-x="641.3" data-y="108.1" data-tip="2022-02-26 · 126억 달러"/>
+<rect x="642.0" y="16" width="1.4" height="250" class="hit" data-x="642.6" data-y="106.7" data-tip="2022-02-27 · 127억 달러"/>
+<rect x="643.3" y="16" width="1.4" height="250" class="hit" data-x="644.0" data-y="104.5" data-tip="2022-02-28 · 129억 달러"/>
+<rect x="644.7" y="16" width="1.4" height="250" class="hit" data-x="645.4" data-y="103.9" data-tip="2022-03-01 · 130억 달러"/>
+<rect x="646.1" y="16" width="1.4" height="250" class="hit" data-x="646.8" data-y="102.4" data-tip="2022-03-02 · 131억 달러"/>
+<rect x="647.4" y="16" width="1.4" height="250" class="hit" data-x="648.1" data-y="100.3" data-tip="2022-03-03 · 133억 달러"/>
+<rect x="648.8" y="16" width="1.4" height="250" class="hit" data-x="649.5" data-y="98.6" data-tip="2022-03-04 · 134억 달러"/>
+<rect x="650.2" y="16" width="1.4" height="250" class="hit" data-x="650.9" data-y="96.6" data-tip="2022-03-05 · 136억 달러"/>
+<rect x="651.6" y="16" width="1.4" height="250" class="hit" data-x="652.2" data-y="95.5" data-tip="2022-03-06 · 136억 달러"/>
+<rect x="652.9" y="16" width="1.4" height="250" class="hit" data-x="653.6" data-y="93.8" data-tip="2022-03-07 · 138억 달러"/>
+<rect x="654.3" y="16" width="1.4" height="250" class="hit" data-x="655.0" data-y="93.3" data-tip="2022-03-08 · 138억 달러"/>
+<rect x="655.7" y="16" width="1.4" height="250" class="hit" data-x="656.4" data-y="90.7" data-tip="2022-03-09 · 140억 달러"/>
+<rect x="657.0" y="16" width="1.4" height="250" class="hit" data-x="657.7" data-y="89.0" data-tip="2022-03-10 · 142억 달러"/>
+<rect x="658.4" y="16" width="1.4" height="250" class="hit" data-x="659.1" data-y="86.3" data-tip="2022-03-11 · 144억 달러"/>
+<rect x="659.8" y="16" width="1.4" height="250" class="hit" data-x="660.5" data-y="84.7" data-tip="2022-03-12 · 145억 달러"/>
+<rect x="661.2" y="16" width="1.4" height="250" class="hit" data-x="661.8" data-y="83.1" data-tip="2022-03-13 · 146억 달러"/>
+<rect x="662.5" y="16" width="1.4" height="250" class="hit" data-x="663.2" data-y="82.6" data-tip="2022-03-14 · 147억 달러"/>
+<rect x="663.9" y="16" width="1.4" height="250" class="hit" data-x="664.6" data-y="81.9" data-tip="2022-03-15 · 147억 달러"/>
+<rect x="665.3" y="16" width="1.4" height="250" class="hit" data-x="666.0" data-y="79.7" data-tip="2022-03-16 · 149억 달러"/>
+<rect x="666.6" y="16" width="1.4" height="250" class="hit" data-x="667.3" data-y="78.2" data-tip="2022-03-17 · 150억 달러"/>
+<rect x="668.0" y="16" width="1.4" height="250" class="hit" data-x="668.7" data-y="76.1" data-tip="2022-03-18 · 152억 달러"/>
+<rect x="669.4" y="16" width="1.4" height="250" class="hit" data-x="670.1" data-y="75.0" data-tip="2022-03-19 · 153억 달러"/>
+<rect x="670.8" y="16" width="1.4" height="250" class="hit" data-x="671.4" data-y="74.1" data-tip="2022-03-20 · 154억 달러"/>
+<rect x="672.1" y="16" width="1.4" height="250" class="hit" data-x="672.8" data-y="72.9" data-tip="2022-03-21 · 154억 달러"/>
+<rect x="673.5" y="16" width="1.4" height="250" class="hit" data-x="674.2" data-y="71.5" data-tip="2022-03-22 · 156억 달러"/>
+<rect x="674.9" y="16" width="1.4" height="250" class="hit" data-x="675.6" data-y="70.3" data-tip="2022-03-23 · 157억 달러"/>
+<rect x="676.2" y="16" width="1.4" height="250" class="hit" data-x="676.9" data-y="69.0" data-tip="2022-03-24 · 158억 달러"/>
+<rect x="677.6" y="16" width="1.4" height="250" class="hit" data-x="678.3" data-y="68.1" data-tip="2022-03-25 · 158억 달러"/>
+<rect x="679.0" y="16" width="1.4" height="250" class="hit" data-x="679.7" data-y="66.3" data-tip="2022-03-26 · 160억 달러"/>
+<rect x="680.4" y="16" width="1.4" height="250" class="hit" data-x="681.0" data-y="64.6" data-tip="2022-03-27 · 161억 달러"/>
+<rect x="681.7" y="16" width="1.4" height="250" class="hit" data-x="682.4" data-y="64.2" data-tip="2022-03-28 · 161억 달러"/>
+<rect x="683.1" y="16" width="1.4" height="250" class="hit" data-x="683.8" data-y="63.7" data-tip="2022-03-29 · 162억 달러"/>
+<rect x="684.5" y="16" width="1.4" height="250" class="hit" data-x="685.2" data-y="62.7" data-tip="2022-03-30 · 163억 달러"/>
+<rect x="685.8" y="16" width="1.4" height="250" class="hit" data-x="686.5" data-y="61.6" data-tip="2022-03-31 · 164억 달러"/>
+<rect x="687.2" y="16" width="1.4" height="250" class="hit" data-x="687.9" data-y="61.7" data-tip="2022-04-01 · 163억 달러"/>
+<rect x="688.6" y="16" width="1.4" height="250" class="hit" data-x="689.3" data-y="60.2" data-tip="2022-04-02 · 165억 달러"/>
+<rect x="690.0" y="16" width="1.4" height="250" class="hit" data-x="690.6" data-y="59.7" data-tip="2022-04-03 · 165억 달러"/>
+<rect x="691.3" y="16" width="1.4" height="250" class="hit" data-x="692.0" data-y="59.0" data-tip="2022-04-04 · 166억 달러"/>
+<rect x="692.7" y="16" width="1.4" height="250" class="hit" data-x="693.4" data-y="58.4" data-tip="2022-04-05 · 166억 달러"/>
+<rect x="694.1" y="16" width="1.4" height="250" class="hit" data-x="694.8" data-y="57.2" data-tip="2022-04-06 · 167억 달러"/>
+<rect x="695.4" y="16" width="1.4" height="250" class="hit" data-x="696.1" data-y="56.9" data-tip="2022-04-07 · 167억 달러"/>
+<rect x="696.8" y="16" width="1.4" height="250" class="hit" data-x="697.5" data-y="56.8" data-tip="2022-04-08 · 167억 달러"/>
+<rect x="698.2" y="16" width="1.4" height="250" class="hit" data-x="698.9" data-y="56.1" data-tip="2022-04-09 · 168억 달러"/>
+<rect x="699.5" y="16" width="1.4" height="250" class="hit" data-x="700.2" data-y="56.7" data-tip="2022-04-10 · 167억 달러"/>
+<rect x="700.9" y="16" width="1.4" height="250" class="hit" data-x="701.6" data-y="56.3" data-tip="2022-04-11 · 168억 달러"/>
+<rect x="702.3" y="16" width="1.4" height="250" class="hit" data-x="703.0" data-y="56.0" data-tip="2022-04-12 · 168억 달러"/>
+<rect x="703.7" y="16" width="1.4" height="250" class="hit" data-x="704.3" data-y="54.6" data-tip="2022-04-13 · 169억 달러"/>
+<rect x="705.0" y="16" width="1.4" height="250" class="hit" data-x="705.7" data-y="53.5" data-tip="2022-04-14 · 170억 달러"/>
+<rect x="706.4" y="16" width="1.4" height="250" class="hit" data-x="707.1" data-y="51.7" data-tip="2022-04-15 · 171억 달러"/>
+<rect x="707.8" y="16" width="1.4" height="250" class="hit" data-x="708.5" data-y="50.1" data-tip="2022-04-16 · 173억 달러"/>
+<rect x="709.1" y="16" width="1.4" height="250" class="hit" data-x="709.8" data-y="48.7" data-tip="2022-04-17 · 174억 달러"/>
+<rect x="710.5" y="16" width="1.4" height="250" class="hit" data-x="711.2" data-y="47.3" data-tip="2022-04-18 · 175억 달러"/>
+<rect x="711.9" y="16" width="1.4" height="250" class="hit" data-x="712.6" data-y="45.7" data-tip="2022-04-19 · 176억 달러"/>
+<rect x="713.3" y="16" width="1.4" height="250" class="hit" data-x="713.9" data-y="44.1" data-tip="2022-04-20 · 177억 달러"/>
+<rect x="714.6" y="16" width="1.4" height="250" class="hit" data-x="715.3" data-y="42.5" data-tip="2022-04-21 · 179억 달러"/>
+<rect x="716.0" y="16" width="1.4" height="250" class="hit" data-x="716.7" data-y="41.4" data-tip="2022-04-22 · 180억 달러"/>
+<rect x="717.4" y="16" width="1.4" height="250" class="hit" data-x="718.1" data-y="40.2" data-tip="2022-04-23 · 181억 달러"/>
+<rect x="718.7" y="16" width="1.4" height="250" class="hit" data-x="719.4" data-y="39.2" data-tip="2022-04-24 · 181억 달러"/>
+<rect x="720.1" y="16" width="1.4" height="250" class="hit" data-x="720.8" data-y="38.5" data-tip="2022-04-25 · 182억 달러"/>
+<rect x="721.5" y="16" width="1.4" height="250" class="hit" data-x="722.2" data-y="37.6" data-tip="2022-04-26 · 183억 달러"/>
+<rect x="722.9" y="16" width="1.4" height="250" class="hit" data-x="723.5" data-y="36.0" data-tip="2022-04-27 · 184억 달러"/>
+<rect x="724.2" y="16" width="1.4" height="250" class="hit" data-x="724.9" data-y="35.5" data-tip="2022-04-28 · 184억 달러"/>
+<rect x="725.6" y="16" width="1.4" height="250" class="hit" data-x="726.3" data-y="35.2" data-tip="2022-04-29 · 185억 달러"/>
+<rect x="727.0" y="16" width="1.4" height="250" class="hit" data-x="727.7" data-y="35.2" data-tip="2022-04-30 · 185억 달러"/>
+<rect x="728.3" y="16" width="1.4" height="250" class="hit" data-x="729.0" data-y="34.0" data-tip="2022-05-01 · 186억 달러"/>
+<rect x="729.7" y="16" width="1.4" height="250" class="hit" data-x="730.4" data-y="34.1" data-tip="2022-05-02 · 186억 달러"/>
+<rect x="731.1" y="16" width="1.4" height="250" class="hit" data-x="731.8" data-y="33.3" data-tip="2022-05-03 · 186억 달러"/>
+<rect x="732.5" y="16" width="1.4" height="250" class="hit" data-x="733.1" data-y="32.5" data-tip="2022-05-04 · 187억 달러"/>
+<rect x="733.8" y="16" width="1.4" height="250" class="hit" data-x="734.5" data-y="32.2" data-tip="2022-05-05 · 187억 달러"/>
+<rect x="735.2" y="16" width="1.4" height="250" class="hit" data-x="735.9" data-y="32.6" data-tip="2022-05-06 · 187억 달러"/>
+<rect x="736.6" y="16" width="1.4" height="250" class="hit" data-x="737.3" data-y="31.4" data-tip="2022-05-07 · 188억 달러"/>
+<rect x="737.9" y="16" width="1.4" height="250" class="hit" data-x="738.6" data-y="32.1" data-tip="2022-05-08 · 187억 달러"/>
+<rect x="739.3" y="16" width="0.7" height="250" class="hit" data-x="740.0" data-y="33.1" data-tip="2022-05-09 · 186억 달러"/>
+<line class="cross" x1="0" x2="0" y1="16" y2="266"/><circle class="dot" r="5" cx="-10" cy="-10"/>
+</svg><div class="tip"></div></div>
+      <div class="cap">테라 발행량, 2021.1.1~2022.5.9, 일별, 달러. 출처 DefiLlama 스테이블코인 API</div>
+    </div>
+    <div class="stack">
+      <table>
+        <thead><tr><th>같은 기간 발행량</th><th>2021.5.19</th><th>2022.5.7</th><th>증가</th></tr></thead>
+        <tbody>
+          <tr class="terra"><td>테라</td><td>21억</td><td>188억</td><td>8.9배</td></tr>
+          <tr><td>USDC</td><td>163억</td><td>484억</td><td>3.0배</td></tr>
+          <tr><td>USDT</td><td>589억</td><td>833억</td><td>1.4배</td></tr>
+        </tbody>
+      </table>
+      <div class="box"><div class="lab">내 주장</div><p>사기가 없었다면 테라는 2021년 21억 달러 규모에서 끝났다. 다른 스테이블코인보다 3배 빨리 컸지만, 앵커 19.5% 이자와 코인 호황도 원인이라 <b>188억 달러는 사기가 키운 크기의 최대치</b>로 본다</p></div>
+    </div>
+  </div>
+  <div class="time">3:50~4:25</div><div class="no">7</div>
+  <aside class="notes"><b>말할 것</b> 그럼 사기는 무엇을 했을까요. 2021년 흔들렸을 때 테라는 21억 달러였고, 1년 뒤 188억 달러가 됐습니다. 같은 기간 USDC는 3배, USDT는 1.4배였습니다. 물론 19.5% 이자와 코인 호황도 원인이라 전부 사기 탓은 아닙니다. 확실한 건, 사기가 없었다면 21억 달러에서 끝났다는 점입니다.</aside>
+</section>
+
+<!-- 8 결론 -->
+<section class="slide">
+  <p class="kicker">결론</p>
+  <div class="qa">
+    <div class="concl">테라는 <em>사기가 없었어도</em> 무너졌다.<br>사기는 붕괴를 1년 미뤘고, 그 사이 <em>21억 달러짜리 문제가 188억 달러짜리</em>가 됐다.</div>
+    <ul>
+      <li>근거 ① 루나를 찍어 막는 설계는 위기 때 스스로 버팀목을 무너뜨린다</li>
+      <li>근거 ② 2021년에는 몰래, 2022년에는 공개적으로 받쳐도 혼자 서지 못했다</li>
+      <li>근거 ③ 사기 판결 없이 자기 코인에 기댄 스테이블코인들도 모두 무너졌다</li>
+    </ul>
+  </div>
+  <div class="time">4:25~4:45</div><div class="no">8</div>
+  <aside class="notes"><b>말할 것</b> 정리하겠습니다. 테라는 사기가 없었어도 무너졌습니다. 사기는 붕괴를 1년 미루면서, 21억 달러짜리 문제를 188억 달러짜리로 키웠습니다. 감사합니다.</aside>
+</section>
+
+<!-- 9 부록 -->
+<section class="slide">
+  <p class="kicker">부록</p>
+  <h2>출처와 계산 방법</h2>
+  <div class="grid2">
+    <div>
+      <ul class="refs">
+        <li>미 법무부 SDNY 선고 발표 (2025.12)</li>
+        <li>SEC 민사 판단 (2024.4), SEC Tai Mo Shan 명령 (2024.12, 보도자료 2024-212)</li>
+        <li>루나 발행량: The Block (2022.5.12), Fortune (2022.5.23)</li>
+        <li>LFG 비트코인 준비금: LFG 5월 16일 발표 (Fortune, Bitcoin Magazine)</li>
+        <li>가격·발행량: DefiLlama coins API, stablecoins API (일별)</li>
+        <li>비교 집단: Iron Finance 위키피디아, Fast Company 실패 스테이블코인 정리</li>
+      </ul>
+    </div>
+    <div>
+      <ul class="refs">
+        <li>8.9배 = 2022.5.7 발행량 ÷ 2021.5.19 발행량. USDC·USDT도 같은 날짜로 계산</li>
+        <li>"0.9달러 아래 기간" = 일별 가격이 0.9 미만인 날이 이어진 기간</li>
+        <li>가격은 일별 값이라 하루 중 최저·최고와 다를 수 있음</li>
+        <li>바이마르·최종 대부자를 테라에 적용한 것은 발표자의 해석</li>
+      </ul>
+    </div>
+  </div>
+  <div class="no">9</div>
+  <aside class="notes"><b>질의 대비</b><br>· 은행도 뱅크런에 약한데, 은행도 구조적으로 무너지나요? → 은행에는 최종 대부자, 예금보험, 실제 대출 자산이 있다. 테라에는 셋 다 없었다<br>· 구제한 회사는 왜 도와줬어요? → 루나를 싸게 살 권리를 받는 거래였다 (SEC). 자선이 아니라 이익이 될 때만 받쳐 준다<br>· 왜 0.9달러, 2주예요? → 일시적 흔들림과 붕괴를 나누려는 기준. 0.95, 1주로 바꿔도 네 코인 결론은 같다 (2021년 테라는 일별 최저 0.953이라 붕괴로 세지 않음)<br>· 아이언은 75%가 담보인데 왜 같이 비교해요? → 같은 구조라서가 아니라 "자기 코인에 일부라도 기대면" 무너지는지 보려고. 25%만 기대도 3주 버티지 못했다<br>· 8.9배가 전부 사기 탓이에요? → 아니다. 그래서 최대치라고 했다. 확실한 건 사기가 없었으면 21억 달러에서 끝났다는 점<br>· 본인 오리지널 생각은? → 사기의 내용 자체가 구조 실패의 증거라는 해석, 사기가 키운 크기의 계산</aside>
+</section>
+
+</div>
+
+<div class="help">← → 넘기기 · P 발표 모드 · N 발표자 메모</div>
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')]; let cur=0;
+  function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('cur',k===cur));
+    if(!document.body.classList.contains('present'))slides[cur].scrollIntoView({behavior:'smooth',block:'center'});}
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(cur+1)}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
+    else if(e.key==='p'||e.key==='P'){document.body.classList.toggle('present');show(cur)}
+    else if(e.key==='n'||e.key==='N'){document.body.classList.toggle('shownotes')}
+    else if(e.key==='Escape'){document.body.classList.remove('present')}
+  });
+  document.addEventListener('click',e=>{if(document.body.classList.contains('present')&&!e.target.closest('.chart')){show(cur+1)}});
+  show(0);
+  document.querySelectorAll('.chartwrap').forEach(w=>{
+    const svg=w.querySelector('svg'),tip=w.querySelector('.tip'),cross=svg.querySelector('.cross'),dot=svg.querySelector('.dot');
+    svg.querySelectorAll('.hit').forEach(r=>{
+      r.addEventListener('mouseenter',()=>{
+        const vb=svg.viewBox.baseVal,sc=svg.clientWidth/vb.width,x=+r.dataset.x,y=+r.dataset.y;
+        cross.setAttribute('x1',x);cross.setAttribute('x2',x);dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+        tip.textContent=r.dataset.tip;tip.style.left=(x*sc)+'px';tip.style.top=(y*sc)+'px';w.classList.add('on');});
+    });
+    svg.addEventListener('mouseleave',()=>w.classList.remove('on'));
+  });
+})();
+</script>
+</body>
+</html>
